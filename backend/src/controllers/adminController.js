@@ -17,12 +17,32 @@ const getOverview = async (req, res) => {
       query(`SELECT status, COUNT(*)::INTEGER as count FROM websites GROUP BY status`),
       query(`SELECT status, COUNT(*)::INTEGER as count FROM ad_creatives GROUP BY status`),
       query(`
-        SELECT
-          COUNT(DISTINCT i.id)::INTEGER as impressions,
-          COUNT(DISTINCT c.id)::INTEGER as clicks,
-          COALESCE(SUM(i.cost + COALESCE(c.cost, 0)), 0)::DECIMAL(10, 2) as spend
-        FROM impressions i
-        LEFT JOIN clicks c ON c.impression_id = i.id
+        WITH historical AS (
+          SELECT 
+            COALESCE(SUM(impressions), 0)::INTEGER as impressions,
+            COALESCE(SUM(clicks), 0)::INTEGER as clicks,
+            COALESCE(SUM(spend), 0)::DECIMAL(10, 2) as spend
+          FROM daily_reports
+        ),
+        today_impressions AS (
+          SELECT 
+            COUNT(*)::INTEGER as impressions,
+            COALESCE(SUM(cost), 0)::DECIMAL(10, 2) as spend
+          FROM impressions
+          WHERE timestamp >= CURRENT_DATE
+        ),
+        today_clicks AS (
+          SELECT 
+            COUNT(*)::INTEGER as clicks,
+            COALESCE(SUM(cost), 0)::DECIMAL(10, 2) as spend
+          FROM clicks
+          WHERE timestamp >= CURRENT_DATE
+        )
+        SELECT 
+          (h.impressions + ti.impressions)::INTEGER as impressions,
+          (h.clicks + tc.clicks)::INTEGER as clicks,
+          (h.spend + ti.spend + tc.spend)::DECIMAL(10, 2) as spend
+        FROM historical h, today_impressions ti, today_clicks tc
       `),
       query(`SELECT status, COUNT(*)::INTEGER as count, COALESCE(SUM(amount), 0)::DECIMAL(10, 2) as amount FROM payouts GROUP BY status`)
     ]);

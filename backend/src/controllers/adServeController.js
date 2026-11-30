@@ -211,13 +211,15 @@ const serveAd = async (req, res) => {
               SELECT SUM(i2.cost)
               FROM impressions i2
               WHERE i2.campaign_id = c.id
-              AND DATE(i2.timestamp) = CURRENT_DATE
+              AND i2.timestamp >= CURRENT_DATE
+              AND i2.timestamp < CURRENT_DATE + INTERVAL '1 day'
             ), 0)
             + COALESCE((
               SELECT SUM(c2.cost)
               FROM clicks c2
               WHERE c2.campaign_id = c.id
-              AND DATE(c2.timestamp) = CURRENT_DATE
+              AND c2.timestamp >= CURRENT_DATE
+              AND c2.timestamp < CURRENT_DATE + INTERVAL '1 day'
             ), 0)
           ) < c.daily_budget
         )

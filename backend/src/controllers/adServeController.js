@@ -1,3 +1,4 @@
+const { resolveClientIp, resolveGeoLocation, isBotUserAgent } = require('../services/geoService');
 // src/controllers/adServeController.js
 const { query } = require('../config/database');
 
@@ -156,15 +157,13 @@ const serveAd = async (req, res) => {
       });
     }
 
-    // Parse user agent
+    // Extract IP and parse user agent
+    const clientIp = resolveClientIp(req);
     const { deviceType, os, browser } = parseUserAgent(userAgent);
-
-    // Get country from IP (for now, we'll use a placeholder - you can integrate with GeoIP later)
-    const country = 'Kenya'; // TODO: Implement GeoIP lookup
-    const city = 'Nairobi'; // TODO: Implement GeoIP lookup
+    const { countryCode, countryName, city } = resolveGeoLocation(req);
 
     // Debug logging
-    console.log('Ad Request:', { zone_id, website_id, deviceType, os, browser, country, city });
+    console.log('Ad Request:', { zone_id, website_id, deviceType, os, browser, countryCode, countryName, city });
 
     // Find matching ads based on targeting
     const adsQuery = `
@@ -199,8 +198,8 @@ const serveAd = async (req, res) => {
         AND u.status = 'active'
         AND u.balance > 0
         AND u.balance >= (CASE WHEN c.bid_type = 'cpm' THEN (c.bid_amount / 1000) ELSE c.bid_amount END)
-        AND ac.ad_type = $5
-        AND ($6::VARCHAR IS NULL OR ac.format IS NULL OR ac.format = $6)
+        AND ac.ad_type = $7
+        AND ($8::VARCHAR IS NULL OR ac.format IS NULL OR ac.format = $8)
         AND (c.start_date IS NULL OR c.start_date <= NOW())
         AND (c.end_date IS NULL OR c.end_date >= NOW())
         AND (c.total_budget IS NULL OR c.spent_amount < c.total_budget)
@@ -223,16 +222,19 @@ const serveAd = async (req, res) => {
             ), 0)
           ) < c.daily_budget
         )
-        AND (tr.countries IS NULL OR $1 = ANY(tr.countries))
-        AND (tr.device_types IS NULL OR $2 = ANY(tr.device_types))
-        AND (tr.operating_systems IS NULL OR $3 = ANY(tr.operating_systems) OR $3 = 'unknown')
-        AND (tr.browsers IS NULL OR $4 = ANY(tr.browsers) OR $4 = 'unknown')
+        AND (tr.countries IS NULL OR $1 = ANY(tr.countries) OR $2 = ANY(tr.countries))
+        AND (tr.cities IS NULL OR $3 = ANY(tr.cities))
+        AND (tr.device_types IS NULL OR $4 = ANY(tr.device_types))
+        AND (tr.operating_systems IS NULL OR $5 = ANY(tr.operating_systems) OR $5 = 'unknown')
+        AND (tr.browsers IS NULL OR $6 = ANY(tr.browsers) OR $6 = 'unknown')
       ORDER BY c.bid_amount DESC
       LIMIT 1
     `;
 
     const adResult = await query(adsQuery, [
-      country,
+      countryCode,
+      countryName,
+      city,
       deviceType,
       os,
       browser,
@@ -272,9 +274,9 @@ const serveAd = async (req, res) => {
         ad.campaign_id,
         website_id,
         zone_id,
-        ipAddress,
+        clientIp,
         userAgent,
-        country,
+        countryName,
         city,
         deviceType,
         os,
@@ -377,9 +379,21 @@ const trackClick = async (req, res) => {
 
     const campaign = campaignResult.rows[0];
 
-    // Calculate cost for click
+    // Anti-fraud validation: bot detection, sub-second click timing, and IP click flooding
+    const impressionAgeMs = Date.now() - new Date(impression.timestamp).getTime();
+    const isBot = isBotUserAgent(userAgent);
+    const isSuspiciousFastClick = impressionAgeMs < 400; // Under 400ms is sub-human reaction
+
+    const recentClicksResult = await query(
+      `SELECT COUNT(*)::INTEGER as count FROM clicks
+       WHERE ip_address = $1 AND timestamp >= NOW() - INTERVAL '10 minutes'`,
+      [ipAddress]
+    );
+    const isClickFlooding = parseInt(recentClicksResult.rows[0]?.count || 0, 10) >= 10;
+
+    // Calculate cost for click (zero-cost if flagged as fraud/bot)
     let cost = 0;
-    if (campaign.bid_type === 'cpc') {
+    if (campaign.bid_type === 'cpc' && !isBot && !isSuspiciousFastClick && !isClickFlooding) {
       cost = parseFloat(campaign.bid_amount);
     }
 

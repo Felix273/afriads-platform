@@ -11,7 +11,8 @@ const createCampaign = async (req, res) => {
       start_date,
       end_date,
       bid_type,
-      bid_amount
+      bid_amount,
+      targeting
     } = req.body;
 
     // Validation
@@ -59,10 +60,29 @@ const createCampaign = async (req, res) => {
       ]
     );
 
+    const campaignRecord = result.rows[0];
+
+    if (targeting && typeof targeting === 'object') {
+      const { countries, cities, device_types, operating_systems, browsers } = targeting;
+      await query(
+        `INSERT INTO targeting_rules (campaign_id, countries, cities, device_types, operating_systems, browsers)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        [
+          campaignRecord.id,
+          Array.isArray(countries) && countries.length > 0 ? countries : null,
+          Array.isArray(cities) && cities.length > 0 ? cities : null,
+          Array.isArray(device_types) && device_types.length > 0 ? device_types : null,
+          Array.isArray(operating_systems) && operating_systems.length > 0 ? operating_systems : null,
+          Array.isArray(browsers) && browsers.length > 0 ? browsers : null
+        ]
+      );
+      campaignRecord.targeting = targeting;
+    }
+
     res.status(201).json({
       success: true,
       message: 'Campaign created successfully',
-      data: result.rows[0]
+      data: campaignRecord
     });
   } catch (error) {
     console.error('Create campaign error:', error);
@@ -144,14 +164,16 @@ const getCampaign = async (req, res) => {
 
     const result = await query(
       `SELECT c.*, 
+              tr.countries, tr.cities, tr.device_types, tr.operating_systems, tr.browsers,
               COALESCE(SUM(cr.impressions), 0) as total_impressions,
               COALESCE(SUM(cr.clicks), 0) as total_clicks,
               COALESCE(SUM(cr.conversions), 0) as total_conversions,
               COALESCE(SUM(cr.spend), 0) as total_spend
        FROM campaigns c
+       LEFT JOIN targeting_rules tr ON c.id = tr.campaign_id
        LEFT JOIN campaign_reports cr ON c.id = cr.campaign_id
        WHERE c.id = $1 AND c.advertiser_id = $2
-       GROUP BY c.id`,
+       GROUP BY c.id, tr.countries, tr.cities, tr.device_types, tr.operating_systems, tr.browsers`,
       [id, req.user.id]
     );
 
@@ -187,7 +209,8 @@ const updateCampaign = async (req, res) => {
       start_date,
       end_date,
       bid_amount,
-      status
+      status,
+      targeting
     } = req.body;
 
     // Check if campaign exists and belongs to user
@@ -257,6 +280,23 @@ const updateCampaign = async (req, res) => {
        RETURNING *`,
       [name, daily_budget, total_budget, start_date, end_date, bid_amount, status, id, req.user.id]
     );
+
+    if (targeting && typeof targeting === 'object') {
+      const { countries, cities, device_types, operating_systems, browsers } = targeting;
+      await query('DELETE FROM targeting_rules WHERE campaign_id = $1', [id]);
+      await query(
+        `INSERT INTO targeting_rules (campaign_id, countries, cities, device_types, operating_systems, browsers)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        [
+          id,
+          Array.isArray(countries) && countries.length > 0 ? countries : null,
+          Array.isArray(cities) && cities.length > 0 ? cities : null,
+          Array.isArray(device_types) && device_types.length > 0 ? device_types : null,
+          Array.isArray(operating_systems) && operating_systems.length > 0 ? operating_systems : null,
+          Array.isArray(browsers) && browsers.length > 0 ? browsers : null
+        ]
+      );
+    }
 
     res.json({
       success: true,

@@ -70,6 +70,8 @@
       wrapper.style.border = '1px solid #ddd';
       wrapper.style.padding = '10px';
       wrapper.style.background = '#f9f9f9';
+      wrapper.style.maxWidth = '100%';
+      wrapper.style.boxSizing = 'border-box';
 
       if (ad.image_url && isSafeUrl(ad.image_url)) {
         const img = document.createElement('img');
@@ -77,6 +79,7 @@
         img.alt = ad.title || 'Advertisement';
         img.style.maxWidth = '100%';
         img.style.height = 'auto';
+        img.loading = 'lazy';
         wrapper.appendChild(img);
       }
 

@@ -75,6 +75,8 @@
     adWrapper.style.boxShadow = '0 2px 4px rgba(0,0,0,0.1)';
     adWrapper.style.transition = 'transform 0.2s';
     adWrapper.style.cursor = 'pointer';
+    adWrapper.style.maxWidth = '100%';
+    adWrapper.style.boxSizing = 'border-box';
 
     adWrapper.addEventListener('mouseover', () => {
       adWrapper.style.transform = 'translateY(-2px)';
@@ -103,6 +105,7 @@
       img.style.width = '100%';
       img.style.height = 'auto';
       img.style.display = 'block';
+      img.loading = 'lazy';
 
       imgContainer.appendChild(img);
       adWrapper.appendChild(imgContainer);

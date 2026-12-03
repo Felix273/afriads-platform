@@ -4,7 +4,11 @@ const router = express.Router();
 const payoutController = require('../controllers/payoutController');
 const { authenticate } = require('../middleware/auth');
 
-// All routes require authentication
+// Public callbacks for Safaricom Daraja B2C payouts (Safaricom does not send user JWT)
+router.post('/mpesa/b2c/result', payoutController.handleB2CResult);
+router.post('/mpesa/b2c/timeout', payoutController.handleB2CTimeout);
+
+// All routes below require authentication
 router.use(authenticate);
 
 // Request a payout

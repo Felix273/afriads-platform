@@ -8,6 +8,7 @@ const {
   getConfigStatus,
   assertConfigured,
   initiateSTKPush,
+  querySTKPushStatus,
   normalizePhoneNumber,
   extractCallbackItems
 } = require('../services/mpesaService');
@@ -302,6 +303,73 @@ class PaymentController {
     } catch (error) {
       console.error('Get payment status error:', error);
       res.status(500).json({ error: 'Failed to retrieve payment status' });
+    }
+  }
+
+  async queryPaymentMpesa(req, res) {
+    try {
+      const { id } = req.params;
+      const payment = await Payment.findById(id);
+
+      if (!payment) {
+        return res.status(404).json({ error: 'Payment not found' });
+      }
+
+      if (payment.user_id !== req.user.id && req.user.user_type !== 'admin') {
+        return res.status(403).json({ error: 'Access denied' });
+      }
+
+      if (payment.status === 'completed') {
+        return res.json({
+          success: true,
+          payment,
+          message: 'Payment is already completed'
+        });
+      }
+
+      const checkoutRequestId =
+        payment.metadata?.CheckoutRequestID ||
+        payment.metadata?.mpesa_response?.CheckoutRequestID;
+
+      if (!checkoutRequestId) {
+        return res.status(400).json({ error: 'Payment has no M-Pesa CheckoutRequestID' });
+      }
+
+      const queryResult = await querySTKPushStatus(checkoutRequestId);
+      const resultCode = Number(queryResult.ResultCode);
+
+      if (resultCode === 0) {
+        const updated = await completePayment({
+          payment,
+          status: 'completed',
+          paidAt: new Date(),
+          metadata: { mpesa_query_result: queryResult },
+          ipAddress: req.ip
+        });
+
+        return res.json({
+          success: true,
+          payment: updated,
+          message: 'Payment confirmed via M-Pesa query'
+        });
+      } else if (resultCode !== 1032 && queryResult.ResultDesc) {
+        // If terminal failure from telco (e.g. cancelled/timeout)
+        await Payment.updateStatus(payment.id, 'failed', null, { mpesa_query_result: queryResult });
+        return res.json({
+          success: false,
+          error: queryResult.ResultDesc,
+          payment_status: 'failed'
+        });
+      }
+
+      return res.json({
+        success: false,
+        query_result: queryResult,
+        message: queryResult.ResultDesc || 'Payment is still pending on handset'
+      });
+    } catch (error) {
+      console.error('Query M-Pesa status error:', error);
+      res.status(500).json({ error: error.message || 'Failed to query M-Pesa status' });
     }
   }
 

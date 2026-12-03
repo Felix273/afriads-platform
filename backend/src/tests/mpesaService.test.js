@@ -42,3 +42,34 @@ describe('M-Pesa Service Tests', () => {
     );
   });
 });
+
+const { initiateB2CPayout, querySTKPushStatus } = require('../services/mpesaService');
+
+describe('M-Pesa B2C & Query Method Tests', () => {
+  test('initiateB2CPayout rejects invalid phone numbers', async () => {
+    await assert.rejects(
+      async () => {
+        await initiateB2CPayout({ amount: 500, phoneNumber: 'invalid_phone' });
+      },
+      /valid Kenyan M-Pesa phone number/
+    );
+  });
+
+  test('initiateB2CPayout validates required Daraja configuration', async () => {
+    await assert.rejects(
+      async () => {
+        await initiateB2CPayout({ amount: 500, phoneNumber: '0712345678' });
+      },
+      /M-Pesa is not configured/
+    );
+  });
+
+  test('querySTKPushStatus validates required Daraja configuration', async () => {
+    await assert.rejects(
+      async () => {
+        await querySTKPushStatus('ws_CO_12345');
+      },
+      /M-Pesa is not configured/
+    );
+  });
+});

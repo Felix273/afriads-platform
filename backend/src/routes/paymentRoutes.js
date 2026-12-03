@@ -25,6 +25,9 @@ router.get('/mpesa/status', paymentController.getMpesaStatus);
 // Get payment status
 router.get('/:id/status', paymentController.getPaymentStatus);
 
+// Query Safaricom Daraja for pending payment status
+router.post('/:id/query-mpesa', paymentController.queryPaymentMpesa);
+
 // Webhook for payment gateway (Stripe/PayPal)
 router.post('/webhook', paymentController.handleWebhook);
 

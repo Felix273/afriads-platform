@@ -115,15 +115,15 @@ const getAccessToken = async () => {
 };
 
 const initiateSTKPush = async ({ amount, phoneNumber, accountReference, transactionDescription }) => {
-  const config = getMpesaConfig();
-  assertConfigured(config);
-
   const normalizedPhone = normalizePhoneNumber(phoneNumber);
   if (!normalizedPhone) {
     const error = new Error('Use a valid Kenyan M-Pesa phone number, for example 254712345678');
     error.statusCode = 400;
     throw error;
   }
+
+  const config = getMpesaConfig();
+  assertConfigured(config);
 
   const token = await getAccessToken();
   const timestamp = formatTimestamp();
@@ -184,11 +184,101 @@ const extractCallbackItems = (callbackMetadata) => {
   }, {});
 };
 
+const querySTKPushStatus = async (checkoutRequestId) => {
+  const config = getMpesaConfig();
+  assertConfigured(config);
+
+  const token = await getAccessToken();
+  const timestamp = formatTimestamp();
+  const password = Buffer
+    .from(`${config.businessShortCode}${config.passkey}${timestamp}`)
+    .toString('base64');
+
+  const payload = {
+    BusinessShortCode: config.businessShortCode,
+    Password: password,
+    Timestamp: timestamp,
+    CheckoutRequestID: checkoutRequestId
+  };
+
+  const response = await axios.post(
+    `${config.baseUrl}/mpesa/stkpushquery/v1/query`,
+    payload,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      },
+      timeout: 15000
+    }
+  );
+
+  return response.data;
+};
+
+const initiateB2CPayout = async ({
+  amount,
+  phoneNumber,
+  remarks = 'AfriAds publisher payout',
+  occasion = 'Earnings'
+}) => {
+  const normalizedPhone = normalizePhoneNumber(phoneNumber);
+  if (!normalizedPhone) {
+    const error = new Error('Use a valid Kenyan M-Pesa phone number, for example 254712345678');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const config = getMpesaConfig();
+  assertConfigured(config);
+
+  const b2cShortCode = process.env.MPESA_B2C_SHORT_CODE || config.businessShortCode;
+  const initiatorName = process.env.MPESA_B2C_INITIATOR_NAME || 'testapi';
+  const securityCredential = process.env.MPESA_B2C_SECURITY_CREDENTIAL || process.env.MPESA_PASSKEY;
+  const commandId = process.env.MPESA_B2C_COMMAND_ID || 'BusinessPayment';
+  const resultUrl = process.env.MPESA_B2C_RESULT_URL || `${(config.callbackUrl || '').replace(/\/mpesa\/callback.*$/, '')}/api/payouts/mpesa/b2c/result`;
+  const timeoutUrl = process.env.MPESA_B2C_TIMEOUT_URL || `${(config.callbackUrl || '').replace(/\/mpesa\/callback.*$/, '')}/api/payouts/mpesa/b2c/timeout`;
+
+  const token = await getAccessToken();
+
+  const payload = {
+    InitiatorName: initiatorName,
+    SecurityCredential: securityCredential,
+    CommandID: commandId,
+    Amount: Math.floor(Number(amount)),
+    PartyA: b2cShortCode,
+    PartyB: normalizedPhone,
+    Remarks: sanitizeMpesaText(remarks, 'AfriAds payout', 100),
+    QueueTimeOutURL: timeoutUrl,
+    ResultURL: resultUrl,
+    Occasion: sanitizeMpesaText(occasion, 'Earnings', 100)
+  };
+
+  const response = await axios.post(
+    `${config.baseUrl}/mpesa/b2c/v1/paymentrequest`,
+    payload,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      },
+      timeout: 20000
+    }
+  );
+
+  return {
+    request: payload,
+    response: response.data
+  };
+};
+
 module.exports = {
   getMpesaConfig,
   getConfigStatus,
   assertConfigured,
   normalizePhoneNumber,
   initiateSTKPush,
+  querySTKPushStatus,
+  initiateB2CPayout,
   extractCallbackItems
 };

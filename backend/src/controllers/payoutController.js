@@ -1,3 +1,4 @@
+const { initiateB2CPayout, normalizePhoneNumber } = require('../services/mpesaService');
 // controllers/payoutController.js
 const Payout = require('../models/Payout');
 const Notification = require('../models/Notification');
@@ -222,16 +223,99 @@ class PayoutController {
     }
   }
 
-  // Admin: Approve payout
+  // Public: Safaricom B2C Result Callback
+  async handleB2CResult(req, res) {
+    try {
+      const result = req.body?.Result;
+      if (!result) {
+        return res.status(400).json({ ResultCode: 1, ResultDesc: 'Invalid B2C payload' });
+      }
+
+      const conversationId = result.ConversationID;
+      const resultCode = Number(result.ResultCode);
+      const transactionId = result.TransactionID;
+      const resultDesc = result.ResultDesc;
+
+      // Find payout by conversation id in notes or transaction_id
+      const payoutRes = await pool.query(
+        `SELECT * FROM payouts 
+         WHERE transaction_id = $1 OR notes LIKE $2
+         ORDER BY id DESC LIMIT 1`,
+        [conversationId, `%${conversationId}%`]
+      );
+
+      if (payoutRes.rows.length === 0) {
+        console.warn('Unmatched B2C callback conversation:', conversationId);
+        return res.json({ ResultCode: 0, ResultDesc: 'Accepted' });
+      }
+
+      const payout = payoutRes.rows[0];
+
+      if (resultCode === 0) {
+        // Successful B2C disbursement
+        await Payout.updateStatus(payout.id, 'completed', transactionId);
+        await Notification.notifyPayoutProcessed(payout.publisher_id, payout.amount);
+
+        await ActivityLog.create({
+          user_id: payout.publisher_id,
+          action: 'mpesa_b2c_success',
+          entity_type: 'payout',
+          entity_id: payout.id,
+          description: `M-Pesa B2C payout of KES ${payout.amount} confirmed (${transactionId})`,
+          metadata: { result }
+        });
+      } else {
+        // Failed B2C disbursement: auto-refund publisher balance
+        await Payout.updateStatus(payout.id, 'failed');
+        const userRes = await pool.query(
+          'UPDATE users SET balance = balance + $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2 RETURNING balance',
+          [payout.amount, payout.publisher_id]
+        );
+        const balanceAfter = userRes.rows[0]?.balance || 0;
+
+        await pool.query(
+          `INSERT INTO transactions (user_id, transaction_type, amount, balance_after, description, reference_id, status)
+           VALUES ($1, 'deposit', $2, $3, $4, $5, 'completed')`,
+          [
+            payout.publisher_id,
+            payout.amount,
+            balanceAfter,
+            `Refund for failed M-Pesa B2C payout: ${resultDesc}`,
+            String(payout.id)
+          ]
+        );
+
+        await Notification.create({
+          user_id: payout.publisher_id,
+          type: 'payout_failed',
+          title: 'Payout Disbursement Failed',
+          message: `Your M-Pesa payout of KES ${payout.amount} could not be completed (${resultDesc}). Your balance has been refunded.`,
+          data: { payout_id: payout.id, amount: payout.amount, error: resultDesc }
+        });
+      }
+
+      return res.json({ ResultCode: 0, ResultDesc: 'Accepted' });
+    } catch (err) {
+      console.error('Handle B2C callback error:', err);
+      return res.status(500).json({ ResultCode: 1, ResultDesc: 'Processing error' });
+    }
+  }
+
+  // Public: Safaricom B2C Timeout Callback
+  async handleB2CTimeout(req, res) {
+    console.warn('M-Pesa B2C queue timeout received:', req.body);
+    return res.json({ ResultCode: 0, ResultDesc: 'Accepted' });
+  }
+
+  // Admin: Approve payout (Supports automated Daraja B2C disbursement)
   async approvePayout(req, res) {
     try {
-      // Check admin permission
       if (req.user.user_type !== 'admin') {
         return res.status(403).json({ error: 'Admin access required' });
       }
 
       const { id } = req.params;
-      const { transaction_id } = req.body;
+      const { transaction_id, auto_disburse = false } = req.body;
 
       const payout = await Payout.findById(id);
 
@@ -248,12 +332,13 @@ class PayoutController {
       // Update to processing
       await Payout.updateStatus(id, 'processing');
 
-      // Deduct from publisher balance and record transaction
+      // Deduct from publisher balance and record withdrawal transaction
       const userRes = await pool.query(
-        'UPDATE users SET balance = balance - $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2 RETURNING balance',
+        'UPDATE users SET balance = balance - $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2 RETURNING balance, phone',
         [payout.amount, payout.publisher_id]
       );
       const balanceAfter = userRes.rows[0]?.balance || 0;
+      const userPhone = userRes.rows[0]?.phone;
 
       await pool.query(
         `INSERT INTO transactions (user_id, transaction_type, amount, balance_after, description, reference_id, status)
@@ -267,13 +352,41 @@ class PayoutController {
         ]
       );
 
-      // Mark as completed
-      const updatedPayout = await Payout.updateStatus(id, 'completed', transaction_id);
+      // Automated Safaricom B2C disbursement if requested & configured
+      let b2cResult = null;
+      const targetPhone = payout.account_details?.mpesa_number || payout.account_details?.phone || userPhone;
 
-      // Notify publisher
+      if (auto_disburse && payout.payout_method === 'mpesa' && targetPhone) {
+        try {
+          b2cResult = await initiateB2CPayout({
+            amount: payout.amount,
+            phoneNumber: targetPhone,
+            remarks: `AfriAds payout #${payout.id}`
+          });
+
+          const conversationId = b2cResult.response?.ConversationID || `B2C-${Date.now()}`;
+          await pool.query(
+            `UPDATE payouts 
+             SET notes = COALESCE(notes, '') || $1,
+                 transaction_id = $2
+             WHERE id = $3`,
+            [` [M-Pesa B2C ConversationID: ${conversationId}]`, conversationId, payout.id]
+          );
+
+          return res.json({
+            success: true,
+            payout: { ...payout, status: 'processing', conversation_id: conversationId },
+            message: 'M-Pesa B2C disbursement initiated successfully. Payout will auto-complete upon Safaricom callback.'
+          });
+        } catch (b2cErr) {
+          console.warn('B2C auto-disbursement warning, falling back to manual completion:', b2cErr.message);
+        }
+      }
+
+      // Default / manual completion
+      const updatedPayout = await Payout.updateStatus(id, 'completed', transaction_id);
       await Notification.notifyPayoutProcessed(payout.publisher_id, payout.amount);
 
-      // Log activity
       await ActivityLog.create({
         user_id: req.user.id,
         action: 'approve_payout',

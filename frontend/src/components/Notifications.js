@@ -8,11 +8,11 @@ const Notifications = () => {
   const [unreadCount, setUnreadCount] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [filter, setFilter] = useState('all'); // all, unread
+  const [filter, setFilter] = useState('all');
 
   useEffect(() => {
     fetchUnreadCount();
-    const interval = setInterval(fetchUnreadCount, 30000); // Poll every 30 seconds
+    const interval = setInterval(fetchUnreadCount, 30000);
     return () => clearInterval(interval);
   }, []);
 
@@ -37,7 +37,7 @@ const Notifications = () => {
       setLoading(true);
       const params = filter === 'unread' ? { unread_only: true } : {};
       const response = await notificationAPI.getAll(params);
-      setNotifications(response.data.notifications);
+      setNotifications(response.data.notifications || []);
     } catch (error) {
       console.error('Error fetching notifications:', error);
     } finally {
@@ -91,133 +91,132 @@ const Notifications = () => {
 
   return (
     <div className="relative">
-      {/* Notification Bell */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="relative flex h-9 w-9 items-center justify-center rounded-full text-[#5d6258] transition hover:bg-[#f7f5ef] hover:text-[#151713]"
+        className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 active:scale-95"
+        aria-label="Notifications"
       >
         <Bell className="h-4 w-4" />
         {unreadCount > 0 && (
-          <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#151713] px-1 text-[10px] font-semibold text-white">
+          <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-indigo-600 px-1 text-[10px] font-bold text-white shadow-sm animate-pulse">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
       </button>
 
-      {/* Notifications Dropdown */}
       {isOpen && (
         <>
-          {/* Backdrop */}
           <div 
             className="fixed inset-0 z-40" 
             onClick={() => setIsOpen(false)}
           />
           
-          {/* Dropdown Panel */}
-          <div className="absolute right-0 z-50 mt-2 flex max-h-[600px] w-96 flex-col overflow-hidden rounded-lg border border-black/10 bg-white text-[#151713] shadow-xl max-sm:right-[-84px] max-sm:w-[calc(100vw-32px)]">
-            {/* Header */}
-            <div className="border-b border-black/[0.06] p-4">
+          <div className="absolute right-0 z-50 mt-2 flex max-h-[580px] w-96 flex-col overflow-hidden rounded-xl border border-slate-200/90 bg-white text-slate-900 shadow-2xl max-sm:right-[-64px] max-sm:w-[calc(100vw-32px)]">
+            <div className="border-b border-slate-100 p-4 bg-slate-50/50">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-[21px] font-semibold leading-[1.19] text-[#151713]">Notifications</h3>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-sm font-bold tracking-tight text-slate-900">Notifications</h3>
+                  {unreadCount > 0 && (
+                    <span className="badge-pending text-[10px] py-0 px-2">
+                      {unreadCount} unread
+                    </span>
+                  )}
+                </div>
                 <button
                   onClick={() => setIsOpen(false)}
-                  className="rounded-full p-1 text-black/50 hover:bg-[#f7f5ef]"
+                  className="rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-4 h-4" />
                 </button>
               </div>
 
-              {/* Filter Tabs */}
-              <div className="flex gap-2">
+              <div className="flex items-center gap-1.5">
                 <button
                   onClick={() => setFilter('all')}
-                  className={`rounded-[980px] px-3 py-1 text-sm ${
+                  className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
                     filter === 'all' 
-                      ? 'bg-[#151713] text-white' 
-                      : 'bg-[#f7f5ef] text-[#5d6258]'
+                      ? 'bg-slate-900 text-white shadow-sm' 
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                   }`}
                 >
                   All
                 </button>
                 <button
                   onClick={() => setFilter('unread')}
-                  className={`rounded-[980px] px-3 py-1 text-sm ${
+                  className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
                     filter === 'unread' 
-                      ? 'bg-[#151713] text-white' 
-                      : 'bg-[#f7f5ef] text-[#5d6258]'
+                      ? 'bg-slate-900 text-white shadow-sm' 
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                   }`}
                 >
-                  Unread ({unreadCount})
+                  Unread
                 </button>
                 {unreadCount > 0 && (
                   <button
                     onClick={handleMarkAllAsRead}
-                    className="ml-auto flex items-center gap-1 rounded-md bg-[#f7f5ef] px-3 py-1 text-sm text-[#5d6258] hover:bg-[#eeebe1]"
+                    className="ml-auto flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-indigo-600 transition hover:bg-indigo-50"
                   >
-                    <CheckCheck className="w-4 h-4" />
+                    <CheckCheck className="w-3.5 h-3.5" />
                     Mark all read
                   </button>
                 )}
               </div>
             </div>
 
-            {/* Notifications List */}
-            <div className="overflow-y-auto flex-1">
+            <div className="overflow-y-auto flex-1 divide-y divide-slate-100">
               {loading ? (
-                <div className="p-8 text-center text-sm text-black/50">Loading...</div>
+                <div className="p-8 text-center text-xs font-medium text-slate-400">Loading...</div>
               ) : notifications.length === 0 ? (
-                <div className="p-8 text-center text-sm text-black/50">
-                  <Bell className="mx-auto mb-2 h-10 w-10 text-black/20" />
-                  <p>No notifications</p>
+                <div className="p-10 text-center">
+                  <Bell className="mx-auto mb-2 h-8 w-8 text-slate-300" />
+                  <p className="text-xs font-medium text-slate-500">All caught up</p>
                 </div>
               ) : (
-                <div className="divide-y divide-black/[0.06]">
-                  {notifications.map((notification) => (
-                    <div
-                      key={notification.id}
-                      className={`p-4 transition-colors hover:bg-[#f7f5ef] ${
-                        !notification.is_read ? 'bg-[#f7f5ef]' : ''
-                      }`}
-                    >
-                      <div className="flex gap-3">
-                        <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-md bg-[#e7ecdf] text-[#2f6f4e]">
-                          <Bell className="h-4 w-4" />
+                notifications.map((notification) => (
+                  <div
+                    key={notification.id}
+                    className={`p-4 transition-colors hover:bg-slate-50/80 ${
+                      !notification.is_read ? 'bg-indigo-50/30' : ''
+                    }`}
+                  >
+                    <div className="flex gap-3">
+                      <div className="mt-0.5 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg border border-indigo-100 bg-indigo-50 text-indigo-600">
+                        <Bell className="h-3.5 w-3.5" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-2">
+                          <h4 className="text-xs font-bold text-slate-900 truncate">
+                            {notification.title}
+                          </h4>
+                          <span className="flex-shrink-0 text-[10px] font-mono text-slate-400">
+                            {formatDate(notification.created_at)}
+                          </span>
                         </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-start justify-between gap-2">
-                            <h4 className="text-sm font-semibold text-[#151713]">
-                              {notification.title}
-                            </h4>
-                            <span className="flex-shrink-0 text-xs text-black/50">
-                              {formatDate(notification.created_at)}
-                            </span>
-                          </div>
-                          <p className="mt-1 text-sm leading-[1.29] text-black/70">
-                            {notification.message}
-                          </p>
-                          <div className="flex gap-2 mt-2">
-                            {!notification.is_read && (
-                              <button
-                                onClick={() => handleMarkAsRead(notification.id)}
-                                className="flex items-center gap-1 text-xs text-[#2f6f4e] hover:underline"
-                              >
-                                <Check className="w-3 h-3" />
-                                Mark as read
-                              </button>
-                            )}
+                        <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                          {notification.message}
+                        </p>
+                        <div className="flex items-center gap-3 mt-2">
+                          {!notification.is_read && (
                             <button
-                              onClick={() => handleDelete(notification.id)}
-                              className="flex items-center gap-1 text-xs text-black/50 hover:text-[#2f6f4e] hover:underline"
+                              onClick={() => handleMarkAsRead(notification.id)}
+                              className="flex items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:text-indigo-700"
                             >
-                              <X className="w-3 h-3" />
-                              Delete
+                              <Check className="w-3 h-3" />
+                              Mark read
                             </button>
-                          </div>
+                          )}
+                          <button
+                            onClick={() => handleDelete(notification.id)}
+                            className="flex items-center gap-1 text-[11px] font-medium text-slate-400 hover:text-rose-600"
+                          >
+                            <X className="w-3 h-3" />
+                            Dismiss
+                          </button>
                         </div>
                       </div>
                     </div>
-                  ))}
-                </div>
+                  </div>
+                ))
               )}
             </div>
           </div>

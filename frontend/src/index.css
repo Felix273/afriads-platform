@@ -9,101 +9,119 @@
 
   body {
     margin: 0;
-    background: #f7f5ef;
-    color: #151713;
-    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: #f8fafc;
+    color: #0f172a;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-  }
-
-  * {
-    letter-spacing: 0;
   }
 }
 
 @layer components {
+  /* Action Buttons */
   .btn-primary {
-    @apply inline-flex items-center gap-2 rounded-md bg-[#151713] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#2f332c] disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm shadow-indigo-600/20 transition-all hover:bg-indigo-500 active:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center gap-2 rounded-md border border-black/10 bg-white px-5 py-3 text-sm font-semibold text-[#151713] transition hover:bg-[#eeebe1] disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-all hover:bg-slate-50 hover:border-slate-300 active:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50;
   }
 
+  .btn-emerald {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm shadow-emerald-600/20 transition-all hover:bg-emerald-500 active:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  /* Form Elements */
   .form-label {
-    @apply text-xs font-semibold uppercase tracking-[0.14em] text-[#777c72];
+    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500;
   }
 
   .form-input {
-    @apply w-full rounded-md border border-black/10 bg-white px-4 py-3 text-sm text-[#151713] outline-none transition placeholder:text-[#9a9f94] focus:border-[#2f6f4e] focus:ring-4 focus:ring-[#2f6f4e]/10 disabled:cursor-not-allowed disabled:bg-[#eeebe1];
+    @apply w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/10 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500;
   }
 
+  /* Typography & Headings */
   .section-kicker {
-    @apply text-xs font-semibold uppercase tracking-[0.18em] text-[#2f6f4e];
+    @apply text-[11px] font-bold uppercase tracking-widest text-indigo-600;
   }
 
   .section-title {
-    @apply mt-4 max-w-3xl text-4xl font-semibold leading-tight tracking-tight text-[#151713] sm:text-5xl;
+    @apply mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl;
   }
 
-  .feature-panel {
-    @apply rounded-xl border border-black/10 bg-[#f7f5ef] p-6 transition hover:border-[#2f6f4e]/30;
+  .aa-heading {
+    @apply text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl;
   }
 
-  .dashboard-preview {
-    @apply overflow-hidden rounded-xl border border-black/10 bg-[#f0eee7] shadow-[0_24px_80px_rgba(21,23,19,0.14)];
+  .aa-body {
+    @apply text-sm leading-relaxed text-slate-600 sm:text-base;
   }
 
+  .aa-display {
+    @apply text-4xl font-extrabold tracking-tight text-slate-900 sm:text-6xl;
+  }
+
+  /* Layout Containers & Cards */
   .app-shell {
-    @apply min-h-screen bg-[#f7f5ef] text-[#151713];
-  }
-
-  .app-header {
-    @apply border-b border-black/10 bg-white;
-  }
-
-  .metric-card {
-    @apply rounded-lg border border-black/10 bg-white p-5;
-  }
-
-  .data-card {
-    @apply rounded-lg border border-black/10 bg-white;
+    @apply min-h-screen bg-slate-50 text-slate-900;
   }
 
   .aa-wide {
     @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
   }
 
-  .aa-heading {
-    @apply text-4xl font-semibold leading-tight tracking-tight text-[#151713] sm:text-5xl;
+  .metric-card {
+    @apply rounded-xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition-all hover:border-slate-300 hover:shadow-[0_4px_12px_rgba(0,0,0,0.05)];
   }
 
-  .aa-body {
-    @apply text-sm leading-6 text-[#5d6258] sm:text-base;
+  .data-card {
+    @apply rounded-xl border border-slate-200/80 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04)];
   }
 
-  .aa-display {
-    @apply text-5xl font-semibold leading-tight sm:text-7xl;
+  .feature-panel {
+    @apply rounded-xl border border-slate-200/80 bg-white p-6 shadow-sm transition-all hover:border-indigo-200 hover:shadow-card-hover;
   }
 
+  /* Status Badges */
+  .badge-active {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-emerald-200/60 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700;
+  }
+
+  .badge-pending {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-amber-200/60 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700;
+  }
+
+  .badge-failed {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-rose-200/60 bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700;
+  }
+
+  .badge-neutral {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600;
+  }
+
+  /* Data Table */
   .aa-table {
     @apply min-w-full text-left text-sm;
   }
 
   .aa-table thead tr {
-    @apply border-b border-black/10 text-xs font-semibold uppercase text-[#6b7268];
+    @apply border-b border-slate-200/80 bg-slate-50/75 text-[11px] font-semibold uppercase tracking-wider text-slate-500;
   }
 
-  .aa-table th,
+  .aa-table th {
+    @apply px-4 py-3 font-semibold;
+  }
+
   .aa-table td {
-    @apply px-4 py-4;
+    @apply px-4 py-3.5 text-slate-700;
   }
 
-  .aa-table tbody {
-    @apply divide-y divide-[#ebe7dc];
+  .aa-table tbody tr {
+    @apply border-b border-slate-100 transition-colors hover:bg-slate-50/60;
   }
 
   .aa-link {
-    @apply text-sm font-semibold text-[#2f6f4e] hover:underline;
+    @apply text-sm font-semibold text-indigo-600 transition-colors hover:text-indigo-500 hover:underline;
   }
 }

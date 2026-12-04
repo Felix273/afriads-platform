@@ -18,7 +18,7 @@ services:
       - key: JWT_REFRESH_SECRET
         generateValue: true
       - key: ALLOWED_ORIGINS
-        value: https://fentech.co.ke,https://www.fentech.co.ke,https://afriads-platform.pages.dev,http://localhost:3000,http://localhost:3001,http://localhost:3010
+        value: https://fentech.co.ke,https://www.fentech.co.ke,https://afriads-platform.eregaefelix8.workers.dev,http://localhost:3000,http://localhost:3001,http://localhost:3010
       - key: BASE_URL
         sync: false
       - key: FRONTEND_BASE_URL

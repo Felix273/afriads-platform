@@ -161,15 +161,26 @@ class PaymentController {
           });
         } catch (mpesaError) {
           const mpesaErrorData = mpesaError.response?.data || null;
+          const mpesaInitiationError = mpesaErrorData || {
+            message: mpesaError.message,
+            status: mpesaError.response?.status || mpesaError.statusCode || null
+          };
+
+          console.error('M-Pesa STK Push initiation failed:', {
+            status: mpesaError.response?.status || mpesaError.statusCode || null,
+            data: mpesaErrorData,
+            message: mpesaError.message
+          });
+
           await Payment.updateStatus(payment.id, 'failed', null, {
-            mpesa_initiation_error: mpesaErrorData || mpesaError.message
+            mpesa_initiation_error: mpesaInitiationError
           });
 
           return res.status(mpesaError.response?.status || mpesaError.statusCode || 502).json({
             success: false,
             error: mpesaErrorData?.errorMessage || mpesaError.message || 'Failed to initiate M-Pesa payment',
             payment_id: payment.id,
-            mpesa_error: mpesaErrorData
+            mpesa_error: mpesaInitiationError
           });
         }
 

@@ -45,6 +45,8 @@ app.use(helmet({
 // Configure CORS to allow specific origins and support credentials
 const defaultAllowedOrigins = [
   'https://afriads-platform.eregaefelix8.workers.dev',
+  'https://afriads.co.ke',
+  'https://www.afriads.co.ke',
   'http://127.0.0.1:3010',
   'http://127.0.0.1:3000',
   'http://127.0.0.1:3002',

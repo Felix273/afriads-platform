@@ -1,7 +1,7 @@
 // src/pages/CreateCampaign.js
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, CalendarDays, CreditCard, Layers3, Megaphone, Plus, ShieldCheck, Target, WalletCards } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarDays, Check, CreditCard, Layers3, Megaphone, Plus, ShieldCheck, Target, WalletCards } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import { campaignAPI } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
@@ -59,7 +59,10 @@ const CreateCampaign = () => {
         return;
       }
 
-      const response = await campaignAPI.create(formData);
+      const response = await campaignAPI.create({
+        ...formData,
+        campaign_plan: campaignPlan,
+      });
       if (response.data.success) {
         setSuccess('Campaign created successfully.');
         setTimeout(() => navigate('/dashboard'), 1200);
@@ -87,67 +90,76 @@ const CreateCampaign = () => {
   };
 
   return (
-    <div className="app-shell">
+    <div className="app-shell aa-campaign-create">
       <Navbar />
 
-      <main className="aa-wide py-8">
-        <button onClick={() => navigate('/dashboard')} className="btn-secondary mb-6">
+      <main className="aa-wide aa-campaign-create__main">
+        <button onClick={() => navigate('/dashboard')} className="aa-campaign-create__back">
           <ArrowLeft className="h-4 w-4" />
           Dashboard
         </button>
 
-        <section className="grid gap-6 lg:grid-cols-[0.78fr_1.22fr]">
-          <aside className="space-y-6">
-            <div className="data-card p-6 sm:p-8">
-              <p className="section-kicker">Campaign Launch</p>
-              <h1 className="aa-heading mt-3">
+        <section className="aa-campaign-create__layout">
+          <aside className="aa-campaign-create__sidebar">
+            <div className="aa-campaign-create__intro">
+              <p className="aa-campaign-create__eyebrow"><span /> CAMPAIGN LAUNCH</p>
+              <h1>
                 Build a campaign with spend control from the start.
               </h1>
-              <p className="aa-body mt-4">
+              <p>
                 Create the buying container first, then attach creatives and activate once moderation and funding are ready.
               </p>
             </div>
 
-            <div className="data-card p-6">
-              <p className="flex items-center gap-2 text-sm font-semibold text-[#666d62]">
-                <WalletCards className="h-4 w-4 text-[#2f6f4e]" />
-                Available balance
-              </p>
+            <div className="aa-campaign-create__balance">
+              <p><WalletCards className="h-4 w-4" /> AVAILABLE BALANCE</p>
               <strong className="mt-3 block text-[40px] font-semibold leading-[1.10] text-[#151713]">
                 KES {balance.toFixed(2)}
               </strong>
-              <button type="button" onClick={() => navigate('/payments')} className="btn-secondary mt-5 w-full justify-center">
+              <button type="button" onClick={() => navigate('/payments')}>
                 <CreditCard className="h-4 w-4" />
-                Add funds
+                Add funds <ArrowRight className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="data-card p-6">
-              <p className="section-kicker">Launch Checks</p>
-              <div className="mt-5 space-y-4">
+            <div className="aa-campaign-create__checks">
+              <div className="aa-campaign-create__checks-heading">
+                <p className="aa-campaign-create__eyebrow"><span /> LAUNCH CHECKS</p>
+                <span>{[
+                  totalBudget > 0,
+                  Boolean(campaignPlan.objective),
+                  campaignPlan.channels.length > 0,
+                  Boolean(formData.daily_budget),
+                  false,
+                ].filter(Boolean).length}/5</span>
+              </div>
+              <div className="aa-campaign-create__check-list">
                 {[
-                  ['Budget', totalBudget > 0 ? `Total budget set at KES ${totalBudget.toFixed(2)}` : 'Set a total budget'],
-                  ['Objective', objectiveLabels[campaignPlan.objective]],
-                  ['Channels', selectedFormats],
-                  ['Pacing', pacing ? `Daily budget paces for about ${pacing} day${pacing === 1 ? '' : 's'}` : 'Optional daily cap not set'],
-                  ['Creative', 'Add creatives after campaign creation'],
-                ].map(([title, copy]) => (
-                  <div key={title} className="border-l-2 border-[#2f6f4e] pl-4">
-                    <p className="text-sm font-semibold text-[#151713]">{title}</p>
-                    <p className="mt-1 text-sm leading-5 text-[#666d62]">{copy}</p>
+                  { title: 'Budget', copy: totalBudget > 0 ? `Total budget set at KES ${totalBudget.toFixed(2)}` : 'Set a total budget', complete: totalBudget > 0 },
+                  { title: 'Objective', copy: objectiveLabels[campaignPlan.objective], complete: Boolean(campaignPlan.objective) },
+                  { title: 'Channels', copy: selectedFormats, complete: campaignPlan.channels.length > 0 },
+                  { title: 'Pacing', copy: pacing ? `About ${pacing} day${pacing === 1 ? '' : 's'} at this daily cap` : 'Optional daily cap not set', complete: Boolean(formData.daily_budget) },
+                  { title: 'Creative', copy: 'Add creatives after campaign creation', complete: false },
+                ].map(({ title, copy, complete }) => (
+                  <div key={title} className={`aa-campaign-create__check ${complete ? 'is-complete' : ''}`}>
+                    <span className="aa-campaign-create__check-mark">{complete ? <Check className="h-3 w-3" /> : null}</span>
+                    <span><strong>{title}</strong><small>{copy}</small></span>
                   </div>
                 ))}
               </div>
             </div>
           </aside>
 
-          <section className="data-card overflow-hidden">
-            <div className="border-b border-[#e0ddd3] px-6 py-5">
-              <p className="section-kicker">Setup</p>
-              <h2 className="mt-2 text-[28px] font-normal leading-[1.14] text-[#151713]">Campaign details</h2>
+          <section className="aa-campaign-create__form-card">
+            <div className="aa-campaign-create__form-heading">
+              <div>
+                <p className="aa-campaign-create__eyebrow"><span /> SETUP</p>
+                <h2>Campaign details</h2>
+              </div>
+              <span className="aa-campaign-create__step">STEP 01 <i /> BUILD</span>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-8 p-6 sm:p-8">
+            <form onSubmit={handleSubmit} className="aa-campaign-create__form">
               {error && (
                 <div className="rounded-lg bg-[#f7f5ef] px-4 py-3 text-sm font-medium text-black/80">
                   {error}
@@ -174,7 +186,7 @@ const CreateCampaign = () => {
               </FormSection>
 
               <FormSection icon={Layers3} title="Media Plan">
-                <div className="grid gap-4 md:grid-cols-2">
+                <div className="aa-campaign-create__field-grid">
                   <Field label="Objective">
                     <select
                       value={campaignPlan.objective}
@@ -201,19 +213,16 @@ const CreateCampaign = () => {
                     </select>
                   </Field>
                 </div>
-                <div className="mt-5">
+                <div className="aa-campaign-create__channels">
                   <span className="form-label">Channel Mix</span>
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                  <div>
                     {channels.map(({ id, label, status }) => (
                       <button
                         key={id}
                         type="button"
                         onClick={() => toggleChannel(id)}
-                        className={`rounded-lg border p-4 text-left transition ${
-                          campaignPlan.channels.includes(id)
-                            ? 'border-[#2f6f4e] bg-[#e7ecdf]'
-                            : 'border-black/10 bg-white hover:bg-[#f7f5ef]'
-                        }`}
+                        className={campaignPlan.channels.includes(id) ? 'is-selected' : ''}
+                        aria-pressed={campaignPlan.channels.includes(id)}
                       >
                         <span className="text-sm font-semibold text-[#151713]">{label}</span>
                         <span className="mt-2 block text-xs text-[#777c72]">{status}</span>
@@ -224,17 +233,16 @@ const CreateCampaign = () => {
               </FormSection>
 
               <FormSection icon={ShieldCheck} title="Controls">
-                <div className="grid gap-4 md:grid-cols-2">
-                  <label className="flex items-center justify-between rounded-lg border border-black/10 bg-white px-4 py-3">
+                <div className="aa-campaign-create__field-grid">
+                  <label className="aa-campaign-create__safety">
                     <span>
-                      <span className="block text-sm font-semibold text-[#151713]">Brand-safe supply</span>
-                      <span className="mt-1 block text-xs text-[#777c72]">Exclude unsafe publisher environments.</span>
+                      <strong>Brand-safe supply</strong>
+                      <small>Exclude unsafe publisher environments.</small>
                     </span>
                     <input
                       type="checkbox"
                       checked={campaignPlan.brandSafety}
                       onChange={() => setCampaignPlan({ ...campaignPlan, brandSafety: !campaignPlan.brandSafety })}
-                      className="h-5 w-5 accent-[#2f6f4e]"
                     />
                   </label>
                   <Field label="Reporting Cadence">
@@ -249,13 +257,13 @@ const CreateCampaign = () => {
                     </select>
                   </Field>
                 </div>
-                <p className="mt-3 text-sm text-[#666d62]">
+                <p className="aa-campaign-create__helper">
                   These planning choices guide setup now. The campaign container is created first; targeting and channel execution can be expanded as inventory modules mature.
                 </p>
               </FormSection>
 
               <FormSection icon={WalletCards} title="Budget">
-                <div className="grid gap-4 md:grid-cols-2">
+                <div className="aa-campaign-create__field-grid">
                   <Field label="Total Budget (KES)">
                     <input
                       type="number"
@@ -285,7 +293,7 @@ const CreateCampaign = () => {
               </FormSection>
 
               <FormSection icon={Target} title="Bidding">
-                <div className="grid gap-4 md:grid-cols-2">
+                <div className="aa-campaign-create__field-grid">
                   <Field label="Bid Type">
                     <select name="bid_type" value={formData.bid_type} onChange={handleChange} className="form-input">
                       <option value="cpm">CPM / Cost per 1000 impressions</option>
@@ -307,7 +315,7 @@ const CreateCampaign = () => {
                     />
                   </Field>
                 </div>
-                <p className="mt-3 text-sm text-[#666d62]">
+                <p className="aa-campaign-create__helper">
                   {formData.bid_type === 'cpm' && 'Use CPM when reach and awareness are the main goal.'}
                   {formData.bid_type === 'cpc' && 'Use CPC when traffic quality matters more than raw reach.'}
                   {formData.bid_type === 'cpa' && 'Use CPA when conversion tracking is ready and reliable.'}
@@ -315,7 +323,7 @@ const CreateCampaign = () => {
               </FormSection>
 
               <FormSection icon={CalendarDays} title="Flight Dates">
-                <div className="grid gap-4 md:grid-cols-2">
+                <div className="aa-campaign-create__field-grid">
                   <Field label="Start Date">
                     <input type="date" name="start_date" value={formData.start_date} onChange={handleChange} className="form-input" />
                   </Field>
@@ -325,13 +333,14 @@ const CreateCampaign = () => {
                 </div>
               </FormSection>
 
-              <div className="flex flex-col-reverse gap-3 border-t border-[#e0ddd3] pt-6 sm:flex-row sm:justify-end">
-                <button type="button" onClick={() => navigate('/dashboard')} disabled={loading} className="btn-secondary justify-center">
+              <div className="aa-campaign-create__form-actions">
+                <button type="button" onClick={() => navigate('/dashboard')} disabled={loading} className="aa-campaign-create__cancel">
                   Cancel
                 </button>
-                <button type="submit" disabled={loading} className="btn-primary justify-center disabled:opacity-60">
+                <button type="submit" disabled={loading} className="aa-campaign-create__submit">
                   <Plus className="h-4 w-4" />
                   {loading ? 'Creating...' : 'Create campaign'}
+                  {!loading && <ArrowRight className="h-4 w-4" />}
                 </button>
               </div>
             </form>
@@ -350,12 +359,12 @@ const Field = ({ label, children }) => (
 );
 
 const FormSection = ({ icon: Icon, title, children }) => (
-  <section>
-    <div className="mb-4 flex items-center gap-3">
-      <span className="flex h-9 w-9 items-center justify-center rounded-md bg-[#2f6f4e] text-white">
+  <section className="aa-campaign-create__form-section">
+    <div className="aa-campaign-create__section-title">
+      <span>
         <Icon className="h-4 w-4" />
       </span>
-      <h3 className="text-[21px] font-semibold leading-[1.19] text-[#151713]">{title}</h3>
+      <h3>{title}</h3>
     </div>
     {children}
   </section>

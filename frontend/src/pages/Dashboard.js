@@ -10,6 +10,14 @@ import {
   MousePointerClick,
   Plus,
   RadioTower,
+  ArrowDownRight,
+  ArrowRight,
+  BadgeCheck,
+  CircleDashed,
+  Compass,
+  Layers3,
+  Smartphone,
+  Wallet,
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import { useAuth } from '../contexts/AuthContext';
@@ -66,132 +74,127 @@ const Dashboard = () => {
     : '0.00';
 
   return (
-    <div className="app-shell">
+    <div className="app-shell aa-advertiser">
       <Navbar />
 
-      <main className="aa-wide py-8">
-        <section className="grid gap-6 lg:grid-cols-[1fr_340px]">
-          <div className="data-card p-6 sm:p-8">
-            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-              <div>
-                <p className="section-kicker">Advertiser Workspace</p>
-                <h1 className="aa-heading mt-3 max-w-3xl">
-                  Campaign control for every shilling in market.
-                </h1>
-                <p className="aa-body mt-4 max-w-2xl">
-                  {user?.company_name || user?.first_name
-                    ? `${user?.company_name || user?.first_name}, your account is ready to plan, fund, approve, and measure local display campaigns.`
-                    : 'Plan, fund, approve, and measure local display campaigns from one operational surface.'}
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-3">
-                <button onClick={() => navigate('/analytics')} className="btn-secondary">
-                  <BarChart3 className="h-4 w-4" />
-                  Analytics
+      <main className="aa-wide aa-advertiser__main">
+        <section className="aa-advertiser__overview">
+          <div className="aa-advertiser__intro">
+            <div className="aa-advertiser__intro-copy">
+              <p className="aa-advertiser__eyebrow"><span /> ADVERTISER WORKSPACE</p>
+              <h1>Make your next<br /><em>move count.</em></h1>
+              <p className="aa-advertiser__welcome">
+                {user?.company_name || user?.first_name
+                  ? `Good to have you here, ${user?.company_name || user?.first_name}. Your campaigns, spend, and delivery—all in one place.`
+                  : 'Your campaigns, spend, and delivery—all in one place.'}
+              </p>
+              <div className="aa-advertiser__actions">
+                <button onClick={() => navigate('/campaigns/new')} className="aa-advertiser__primary">
+                  <Plus className="h-4 w-4" /> Create a campaign <ArrowRight className="h-4 w-4" />
                 </button>
-                <button onClick={() => navigate('/campaigns/new')} className="btn-primary">
-                  <Plus className="h-4 w-4" />
-                  New campaign
+                <button onClick={() => navigate('/analytics')} className="aa-advertiser__secondary">
+                  <BarChart3 className="h-4 w-4" /> View analytics
                 </button>
               </div>
             </div>
-
-            <div className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-              <div className="metric-card">
-                <p className="flex items-center gap-2 text-sm text-black/60">
-                  <RadioTower className="h-4 w-4 text-[#2f6f4e]" />
-                  Campaigns
-                </p>
-                <strong>{stats.totalCampaigns}</strong>
-              </div>
-              <div className="metric-card">
-                <p className="flex items-center gap-2 text-sm text-black/60">
-                  <Activity className="h-4 w-4 text-[#2f6f4e]" />
-                  Active
-                </p>
-                <strong>{stats.activeCampaigns}</strong>
-              </div>
-              <div className="metric-card">
-                <p className="text-sm text-black/60">Spend</p>
-                <strong>{money(stats.totalSpent)}</strong>
-              </div>
-              <div className="metric-card">
-                <p className="flex items-center gap-2 text-sm text-black/60">
-                  <Eye className="h-4 w-4 text-[#2f6f4e]" />
-                  Impressions
-                </p>
-                <strong>{stats.totalImpressions.toLocaleString()}</strong>
-              </div>
-              <div className="metric-card">
-                <p className="flex items-center gap-2 text-sm text-black/60">
-                  <MousePointerClick className="h-4 w-4 text-[#2f6f4e]" />
-                  CTR
-                </p>
-                <strong>{ctr}%</strong>
-              </div>
+            <div className="aa-advertiser__signal" aria-hidden="true">
+              <span className="aa-advertiser__signal-ring aa-advertiser__signal-ring--outer" />
+              <span className="aa-advertiser__signal-ring aa-advertiser__signal-ring--inner" />
+              <span className="aa-advertiser__signal-dot" />
+              <span className="aa-advertiser__signal-caption">REACH<br />WITH INTENT</span>
             </div>
-          </div>
-
-          <aside className="data-card p-6">
-            <p className="section-kicker">Readiness</p>
-            <h2 className="mt-3 text-[28px] font-normal leading-[1.14] text-[#151713]">Launch queue</h2>
-            <div className="mt-6 space-y-4">
+            <div className="aa-advertiser__metrics" aria-label="Campaign performance overview">
               {[
-                ['Audience', 'Kenya traffic segments and publisher channels'],
-                ['Funding', 'M-Pesa sandbox payments are available for test flows'],
-                ['Creative', 'Upload assets and send them for moderation'],
-              ].map(([title, detail]) => (
-                <div key={title} className="border-l-2 border-[#2f6f4e] pl-4">
-                  <p className="text-sm font-semibold text-[#151713]">{title}</p>
-                  <p className="mt-1 text-sm leading-[1.29] text-black/70">{detail}</p>
+                { label: 'Campaigns', value: stats.totalCampaigns, icon: RadioTower },
+                { label: 'Active', value: stats.activeCampaigns, icon: Activity },
+                { label: 'Total spend', value: money(stats.totalSpent), icon: Wallet },
+                { label: 'Impressions', value: stats.totalImpressions.toLocaleString(), icon: Eye },
+                { label: 'Click-through rate', value: `${ctr}%`, icon: MousePointerClick },
+              ].map(({ label, value, icon: Icon }, index) => (
+                <div key={label} className={`aa-advertiser__metric ${index === 0 ? 'aa-advertiser__metric--featured' : ''}`}>
+                  <span className="aa-advertiser__metric-icon"><Icon className="h-[17px] w-[17px]" /></span>
+                  <span className="aa-advertiser__metric-label">{label}</span>
+                  <strong>{value}</strong>
+                  {index === 0 && <span className="aa-advertiser__metric-note"><ArrowDownRight className="h-3 w-3" /> your media desk</span>}
                 </div>
               ))}
             </div>
-            <button onClick={() => navigate('/payments')} className="btn-secondary mt-7 w-full justify-center">
-              <CreditCard className="h-4 w-4" />
-              Payment history
+          </div>
+
+          <aside className="aa-advertiser__readiness">
+            <div className="aa-advertiser__readiness-heading">
+              <span className="aa-advertiser__eyebrow"><span /> BEFORE YOU LAUNCH</span>
+              <span className="aa-advertiser__readiness-count"><CircleDashed className="h-4 w-4" /> 3 steps</span>
+            </div>
+            <h2>Ready when<br />you are.</h2>
+            <p className="aa-advertiser__readiness-copy">A few things that help every campaign get off to a good start.</p>
+            <div className="aa-advertiser__checklist">
+              {[
+                { title: 'Choose your audience', detail: 'Find the right Kenyan readers and channels.', icon: Compass },
+                { title: 'Fund your campaign', detail: 'M-Pesa sandbox is ready for test payments.', icon: Wallet },
+                { title: 'Prepare your creative', detail: 'Upload assets for a quick moderation review.', icon: Layers3 },
+              ].map(({ title, detail, icon: Icon }, index) => (
+                <div className="aa-advertiser__checklist-item" key={title}>
+                  <span className="aa-advertiser__checklist-icon"><Icon className="h-4 w-4" /></span>
+                  <span className="aa-advertiser__checklist-copy"><strong>{title}</strong><small>{detail}</small></span>
+                  <span className="aa-advertiser__checklist-index">0{index + 1}</span>
+                </div>
+              ))}
+            </div>
+            <button onClick={() => navigate('/payments')} className="aa-advertiser__payments">
+              <CreditCard className="h-4 w-4" /> Payment history <ArrowRight className="h-4 w-4" />
             </button>
           </aside>
         </section>
 
-        <section className="data-card mt-6 overflow-hidden">
-          <div className="flex flex-col gap-4 border-b border-black/[0.06] px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
+        <section className="aa-advertiser__campaigns">
+          <div className="aa-advertiser__section-head">
             <div>
-              <p className="section-kicker">Recent Work</p>
-              <h2 className="mt-2 text-[28px] font-normal leading-[1.14] text-[#151713]">Campaigns</h2>
+              <p className="aa-advertiser__eyebrow"><span /> YOUR MEDIA</p>
+              <h2>Campaigns<span className="aa-advertiser__heading-period">.</span></h2>
+              <p>Everything you’re running, at a glance.</p>
             </div>
-            <button onClick={() => navigate('/campaigns/new')} className="btn-primary">
-              <Plus className="h-4 w-4" />
-              Create campaign
+            <button onClick={() => navigate('/campaigns/new')} className="aa-advertiser__outline-button">
+              <Plus className="h-4 w-4" /> New campaign
             </button>
           </div>
 
-          <div className="p-6">
+          <div className="aa-advertiser__campaign-body">
             {loading ? (
-              <div className="py-12 text-center text-sm text-black/50">Loading campaigns...</div>
+              <div className="aa-advertiser__loading" role="status">Loading your campaigns...</div>
             ) : campaigns.length === 0 ? (
-              <div className="mx-auto max-w-md py-12 text-center">
-                <h3 className="text-[21px] font-semibold leading-[1.19] text-[#151713]">No campaigns yet</h3>
-                <p className="mt-2 text-sm leading-[1.29] text-black/70">
-                  Start with one focused campaign: choose placement, upload creative, fund it, then watch delivery.
-                </p>
-                <button onClick={() => navigate('/campaigns/new')} className="btn-primary mx-auto mt-6">
-                  <Plus className="h-4 w-4" />
-                  Build first campaign
-                </button>
+              <div className="aa-advertiser__empty">
+                <div className="aa-advertiser__empty-art" aria-hidden="true">
+                  <span className="aa-advertiser__empty-orbit" />
+                  <span className="aa-advertiser__empty-core"><RadioTower className="h-7 w-7" /></span>
+                  <span className="aa-advertiser__empty-spark aa-advertiser__empty-spark--one" />
+                  <span className="aa-advertiser__empty-spark aa-advertiser__empty-spark--two" />
+                </div>
+                <div className="aa-advertiser__empty-copy">
+                  <span className="aa-advertiser__empty-kicker"><BadgeCheck className="h-4 w-4" /> A fresh start</span>
+                  <h3>Your next campaign<br /><em>starts here.</em></h3>
+                  <p>Choose your audience, set a budget, and bring your message to the publishers who matter.</p>
+                  <button onClick={() => navigate('/campaigns/new')} className="aa-advertiser__primary">
+                    <Plus className="h-4 w-4" /> Build your first campaign <ArrowRight className="h-4 w-4" />
+                  </button>
+                </div>
+                <div className="aa-advertiser__empty-aside">
+                  <span>01 <i /> 03</span>
+                  <small>Plan with purpose.<br />Grow with every impression.</small>
+                </div>
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="aa-table">
+              <div className="aa-advertiser__table-wrap">
+                <table className="aa-advertiser__table">
                   <thead>
                     <tr>
-                      <th className="px-4 py-3">Campaign</th>
-                      <th className="px-4 py-3">Status</th>
-                      <th className="px-4 py-3">Budget</th>
-                      <th className="px-4 py-3">Impressions</th>
-                      <th className="px-4 py-3">Clicks</th>
-                      <th className="px-4 py-3">CTR</th>
-                      <th className="px-4 py-3"></th>
+                      <th>Campaign</th>
+                      <th>Status</th>
+                      <th>Budget</th>
+                      <th>Impressions</th>
+                      <th>Clicks</th>
+                      <th>CTR</th>
+                      <th aria-label="Open campaign"></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -199,34 +202,32 @@ const Dashboard = () => {
                       const campaignCtr = campaign.total_impressions > 0
                         ? ((campaign.total_clicks / campaign.total_impressions) * 100).toFixed(2)
                         : '0.00';
+                      const openCampaign = () => navigate(`/campaigns/${campaign.id}/creatives`);
 
                       return (
                         <tr
                           key={campaign.id}
-                          onClick={() => navigate(`/campaigns/${campaign.id}/creatives`)}
-                          className="cursor-pointer transition hover:bg-[#f7f5ef]"
+                          onClick={openCampaign}
+                          onKeyDown={(event) => {
+                            if (event.key === 'Enter' || event.key === ' ') {
+                              event.preventDefault();
+                              openCampaign();
+                            }
+                          }}
+                          className="aa-advertiser__campaign-row"
+                          tabIndex={0}
                         >
-                          <td className="px-4 py-4 font-semibold text-[#151713]">{campaign.name}</td>
-                          <td className="px-4 py-4">
-                            <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
-                              campaign.status === 'active'
-                                ? 'bg-[#2f6f4e] text-white'
-                                : 'bg-[#f7f5ef] text-black/60'
-                            }`}>
-                              {campaign.status}
+                          <td className="aa-advertiser__campaign-name">{campaign.name}</td>
+                          <td>
+                            <span className={`aa-advertiser__status ${campaign.status === 'active' ? 'is-active' : ''}`}>
+                              <i /> {campaign.status}
                             </span>
                           </td>
-                          <td className="px-4 py-4 text-black/80">{money(campaign.total_budget)}</td>
-                          <td className="px-4 py-4 text-black/80">
-                            {parseInt(campaign.total_impressions || 0, 10).toLocaleString()}
-                          </td>
-                          <td className="px-4 py-4 text-black/80">
-                            {parseInt(campaign.total_clicks || 0, 10).toLocaleString()}
-                          </td>
-                          <td className="px-4 py-4 text-black/80">{campaignCtr}%</td>
-                          <td className="px-4 py-4 text-right">
-                            <ArrowUpRight className="ml-auto h-4 w-4 text-[#2f6f4e]" />
-                          </td>
+                          <td>{money(campaign.total_budget)}</td>
+                          <td>{parseInt(campaign.total_impressions || 0, 10).toLocaleString()}</td>
+                          <td>{parseInt(campaign.total_clicks || 0, 10).toLocaleString()}</td>
+                          <td>{campaignCtr}%</td>
+                          <td className="aa-advertiser__campaign-arrow"><ArrowUpRight className="h-4 w-4" /></td>
                         </tr>
                       );
                     })}
@@ -237,17 +238,29 @@ const Dashboard = () => {
           </div>
         </section>
 
-        <section className="mt-6 grid gap-4 md:grid-cols-3">
-          {[
-            ['Live now', 'Display placements', 'Approved publisher inventory and creative moderation.'],
-            ['Next', 'Native and push', 'Mobile-first formats prepared as inventory modules mature.'],
-            ['Partnerships', 'pDOOH and transit', 'Roadmap lane for outdoor, matatu, and place-based media.'],
-          ].map(([label, title, copy]) => (
-            <div key={title} className="rounded-lg border border-black/10 bg-white p-5">
-              <p className="section-kicker">{label}</p>
-              <h3 className="mt-4 text-lg font-semibold text-[#151713]">{title}</h3>
-              <p className="mt-3 text-sm leading-6 text-[#5d6258]">{copy}</p>
+        <section className="aa-advertiser__formats">
+          <div className="aa-advertiser__formats-heading">
+            <div>
+              <p className="aa-advertiser__eyebrow"><span /> THE NETWORK</p>
+              <h2>Reach that’s <em>going places.</em></h2>
             </div>
+            <span>BUILT FOR EAST AFRICA <ArrowUpRight className="h-4 w-4" /></span>
+          </div>
+          {[
+            { label: 'Available now', title: 'Display placements', copy: 'Approved publisher inventory and creative moderation.', icon: RadioTower, status: 'LIVE' },
+            { label: 'On the roadmap', title: 'Native and push', copy: 'Mobile-first formats as the network grows.', icon: Smartphone, status: 'NEXT' },
+            { label: 'Growing together', title: 'pDOOH and transit', copy: 'Outdoor, matatu, and place-based media partnerships.', icon: Compass, status: 'PARTNERS' },
+          ].map(({ label, title, copy, icon: Icon, status }, index) => (
+            <article key={title} className="aa-advertiser__format-card">
+              <div className="aa-advertiser__format-top">
+                <span className="aa-advertiser__format-icon"><Icon className="h-5 w-5" /></span>
+                <span className="aa-advertiser__format-index">0{index + 1}</span>
+                <span className="aa-advertiser__format-status">{status}</span>
+              </div>
+              <p className="aa-advertiser__format-label">{label}</p>
+              <h3>{title}</h3>
+              <p className="aa-advertiser__format-copy">{copy}</p>
+            </article>
           ))}
         </section>
       </main>

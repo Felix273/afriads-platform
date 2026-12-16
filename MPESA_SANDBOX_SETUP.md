@@ -41,13 +41,15 @@ MPESA_ACCOUNT_REFERENCE_PREFIX=AFRIADS
 https://your-ngrok-url/api/payments/mpesa/callback
 ```
 
+`MPESA_BASE_URL` is Safaricom's API host, not your AfriAds backend URL. Use `https://sandbox.safaricom.co.ke` in sandbox or `https://api.safaricom.co.ke` in production.
+
 ## 3. Test Flow
 
 1. Start the backend.
 2. Start the frontend.
 3. Log in as an advertiser.
 4. Open Payment History.
-5. Choose M-Pesa, enter amount and a sandbox test phone.
+5. Choose M-Pesa, enter a whole-KES amount and a sandbox test phone. The API rounds fractional KES amounts up to the whole shilling Daraja charges.
 6. Submit payment.
 7. The backend calls Daraja STK Push.
 8. Safaricom posts the result to `/api/payments/mpesa/callback`.

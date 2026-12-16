@@ -1,0 +1,6 @@
+BEGIN;
+
+ALTER TABLE campaigns
+ADD COLUMN IF NOT EXISTS campaign_plan JSONB;
+
+COMMIT;

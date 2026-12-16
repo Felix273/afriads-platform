@@ -32,7 +32,16 @@ Preserve existing origins when adding a custom frontend domain. The backend uses
 
 ## Custom domain
 
-Add a custom domain to the Worker from Cloudflare's Workers **Settings**. Prefer a dedicated subdomain if the apex domain already serves another site. Add that exact HTTPS origin to Render's `ALLOWED_ORIGINS` after DNS and HTTPS are active.
+The chosen frontend hostname is `www.afriads.co.ke`; the apex `afriads.co.ke` is not part of this setup.
+
+1. Add `afriads.co.ke` as a site/zone in Cloudflare. Do not change nameservers at Host Africa until you have checked its DNS control panel and copied any mail, verification, or other service records into Cloudflare. Public DNS currently returns no MX or TXT records, but confirm in the Host Africa account.
+2. In Host Africa, replace the domain's nameservers with the pair Cloudflare assigns to the zone. Wait until Cloudflare reports the zone as active.
+3. In Cloudflare, open **Workers & Pages** → `afriads-platform` → **Settings** → **Domains & Routes**, add `www.afriads.co.ke` as a custom domain, and wait for Cloudflare to provision HTTPS.
+4. Do not create a CNAME to the `workers.dev` address manually. Add the custom domain through the Worker settings so Cloudflare provisions the correct DNS record and certificate.
+5. Add `https://www.afriads.co.ke` to Render's `ALLOWED_ORIGINS`, preserving every existing origin. The repository's `render.yaml` and backend default CORS list include it; confirm the live Render environment has it too.
+6. If desired later, configure `afriads.co.ke` to redirect to `https://www.afriads.co.ke`; it is intentionally not bound to the Worker in this setup.
+
+The Cloudflare account needs an active zone for `afriads.co.ke`. The local Wrangler CLI currently requires Node.js 22.12 or newer, and this workspace uses Node.js 18, so use the Cloudflare dashboard for these setup steps or upgrade Node before managing Worker domains with Wrangler.
 
 ## Verify the deployment
 

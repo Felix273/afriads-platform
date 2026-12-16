@@ -18,16 +18,40 @@ const getMpesaConfig = () => {
   };
 };
 
+const getConfigurationIssues = (config) => {
+  const issues = [];
+
+  if (!config.consumerKey) issues.push('MPESA_CONSUMER_KEY');
+  if (!config.consumerSecret) issues.push('MPESA_CONSUMER_SECRET');
+  if (!config.passkey) issues.push('MPESA_PASSKEY');
+  if (!config.callbackUrl) issues.push('MPESA_CALLBACK_URL');
+
+  const expectedBaseUrl = config.environment === 'live'
+    ? 'https://api.safaricom.co.ke'
+    : config.environment === 'sandbox'
+      ? 'https://sandbox.safaricom.co.ke'
+      : null;
+
+  if (!expectedBaseUrl) {
+    issues.push('MPESA_ENVIRONMENT must be sandbox or live');
+  } else {
+    try {
+      if (new URL(config.baseUrl).origin !== expectedBaseUrl) {
+        issues.push(`MPESA_BASE_URL must be ${expectedBaseUrl}`);
+      }
+    } catch {
+      issues.push(`MPESA_BASE_URL must be ${expectedBaseUrl}`);
+    }
+  }
+
+  return issues;
+};
+
 const assertConfigured = (config) => {
-  const missing = [];
+  const issues = getConfigurationIssues(config);
 
-  if (!config.consumerKey) missing.push('MPESA_CONSUMER_KEY');
-  if (!config.consumerSecret) missing.push('MPESA_CONSUMER_SECRET');
-  if (!config.passkey) missing.push('MPESA_PASSKEY');
-  if (!config.callbackUrl) missing.push('MPESA_CALLBACK_URL');
-
-  if (missing.length > 0) {
-    const error = new Error(`M-Pesa is not configured. Missing: ${missing.join(', ')}`);
+  if (issues.length > 0) {
+    const error = new Error(`M-Pesa is not configured. Check: ${issues.join(', ')}`);
     error.statusCode = 503;
     throw error;
   }
@@ -35,12 +59,7 @@ const assertConfigured = (config) => {
 
 const getConfigStatus = () => {
   const config = getMpesaConfig();
-  const missing = [];
-
-  if (!config.consumerKey) missing.push('MPESA_CONSUMER_KEY');
-  if (!config.consumerSecret) missing.push('MPESA_CONSUMER_SECRET');
-  if (!config.passkey) missing.push('MPESA_PASSKEY');
-  if (!config.callbackUrl) missing.push('MPESA_CALLBACK_URL');
+  const missing = getConfigurationIssues(config);
 
   return {
     environment: config.environment,
@@ -77,6 +96,17 @@ const normalizePhoneNumber = (phoneNumber) => {
   return null;
 };
 
+const normalizeMpesaAmount = (amount) => {
+  const numericAmount = Number(amount);
+  if (!Number.isFinite(numericAmount) || numericAmount < 1) {
+    const error = new Error('M-Pesa amount must be at least KES 1');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  return Math.ceil(numericAmount);
+};
+
 const sanitizeMpesaText = (value, fallback, maxLength) => {
   const text = String(value || fallback)
     .replace(/[^a-zA-Z0-9 ]/g, ' ')
@@ -105,7 +135,8 @@ const getAccessToken = async () => {
     `${config.baseUrl}/oauth/v1/generate?grant_type=client_credentials`,
     {
       headers: {
-        Authorization: `Basic ${auth}`
+        Authorization: `Basic ${auth}`,
+        Accept: 'application/json'
       },
       timeout: 15000
     }
@@ -130,7 +161,7 @@ const initiateSTKPush = async ({ amount, phoneNumber, accountReference, transact
   const password = Buffer
     .from(`${config.businessShortCode}${config.passkey}${timestamp}`)
     .toString('base64');
-  const roundedAmount = Math.ceil(Number(amount));
+  const roundedAmount = normalizeMpesaAmount(amount);
   const reference = buildAccountReference(accountReference, config.accountReferencePrefix);
   const description = sanitizeMpesaText(
     transactionDescription,
@@ -163,6 +194,17 @@ const initiateSTKPush = async ({ amount, phoneNumber, accountReference, transact
       timeout: 20000
     }
   );
+
+  if (String(response.data?.ResponseCode) !== '0') {
+    const error = new Error(
+      response.data?.ResponseDescription ||
+      response.data?.errorMessage ||
+      'Daraja did not accept the M-Pesa STK Push request'
+    );
+    error.statusCode = 502;
+    error.response = { data: response.data };
+    throw error;
+  }
 
   return {
     request: {
@@ -277,6 +319,7 @@ module.exports = {
   getConfigStatus,
   assertConfigured,
   normalizePhoneNumber,
+  normalizeMpesaAmount,
   initiateSTKPush,
   querySTKPushStatus,
   initiateB2CPayout,

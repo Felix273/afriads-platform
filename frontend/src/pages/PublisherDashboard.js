@@ -95,9 +95,9 @@ const PublisherDashboard = () => {
       const response = await api.post('/publisher/websites', payload);
 
       if (response.data.success) {
-        setSuccess('Website submitted for approval.');
+        setSuccess(response.data.message || 'Website submitted for approval.');
         setShowAddWebsite(false);
-        loadWebsites();
+        await loadWebsites();
         setFormData({ name: '', url: '', category: '', monthly_visitors: '' });
       }
     } catch (err) {

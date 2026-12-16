@@ -28,51 +28,37 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#f7f5ef] text-[#151713]">
-      <div className="grid min-h-screen lg:grid-cols-[0.95fr_1.05fr]">
-        <aside className="hidden bg-[#151713] p-10 text-[#f7f5ef] lg:flex lg:flex-col lg:justify-between">
-          <Link to="/" className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-md bg-[#f7f5ef] text-sm font-black text-[#151713]">AA</span>
-            <span className="text-lg font-semibold">AfriAds</span>
+    <div className="aa-auth">
+      <aside className="aa-auth__story">
+        <Link to="/" className="aa-brand aa-brand--inverse" aria-label="AfriAds home">
+          <span className="aa-brand__mark">A</span>
+          <span className="aa-brand__name">afriads<span>.</span></span>
+        </Link>
+        <div className="aa-auth__story-copy">
+          <span className="aa-home-eyebrow">Good to have you back</span>
+          <h1>Your market is already in motion.</h1>
+          <p>Pick up where you left off. Your campaigns, audience signals, and publisher network are all in one place.</p>
+        </div>
+        <div className="aa-auth__story-foot">
+          <span>AFRIADS · EAST AFRICA</span>
+          <span>One network. More signal.</span>
+        </div>
+      </aside>
+
+      <main className="aa-auth__form-wrap">
+        <div className="aa-auth__form">
+          <Link to="/" className="aa-brand aa-auth__mobile-brand" aria-label="AfriAds home">
+            <span className="aa-brand__mark">A</span>
+            <span className="aa-brand__name">afriads<span>.</span></span>
           </Link>
 
-          <div>
-            <p className="text-xs font-semibold uppercase text-[#9cbba9]">Operator access</p>
-            <h1 className="mt-5 max-w-xl text-5xl font-semibold leading-tight">
-              Return to the campaign console.
-            </h1>
-            <p className="mt-5 max-w-lg text-sm leading-7 text-[#c8ccbd]">
-              Manage wallets, campaign delivery, publisher supply, and approvals from a focused workspace.
-            </p>
-          </div>
+          <span className="section-kicker">Workspace access</span>
+          <h2>Welcome back.</h2>
+          <p>Sign in to pick up your work across the AfriAds network.</p>
 
-          <div className="grid grid-cols-3 gap-3 text-sm text-[#c8ccbd]">
-            <div className="rounded-lg border border-white/10 bg-white/5 p-4">Verified supply</div>
-            <div className="rounded-lg border border-white/10 bg-white/5 p-4">M-Pesa ready</div>
-            <div className="rounded-lg border border-white/10 bg-white/5 p-4">Ad ops controls</div>
-          </div>
-        </aside>
+          {error && <div className="aa-auth__error" role="alert">{error}</div>}
 
-        <main className="flex items-center justify-center px-4 py-10 sm:px-6">
-          <div className="w-full max-w-md rounded-xl border border-black/10 bg-white p-6 shadow-[0_24px_80px_rgba(21,23,19,0.10)] sm:p-8">
-            <div className="mb-8 lg:hidden">
-              <Link to="/" className="flex items-center gap-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-md bg-[#151713] text-sm font-black text-[#f7f5ef]">AA</span>
-                <span className="text-lg font-semibold">AfriAds</span>
-              </Link>
-            </div>
-
-            <p className="section-kicker">Sign in</p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight">Access your workspace</h2>
-            <p className="mt-2 text-sm text-[#5d6258]">Use your advertiser, publisher, or admin account.</p>
-
-            {error && (
-              <div className="mt-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-                {error}
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} className="mt-8 grid gap-5">
+          <form onSubmit={handleSubmit} className="grid gap-5">
               <label>
                 <span className="form-label">Email address</span>
                 <div className="relative mt-2">
@@ -83,6 +69,7 @@ const Login = () => {
                     value={formData.email}
                     onChange={handleChange}
                     required
+                    autoComplete="email"
                     className="form-input pl-11"
                   />
                 </div>
@@ -98,29 +85,30 @@ const Login = () => {
                     value={formData.password}
                     onChange={handleChange}
                     required
+                    autoComplete="current-password"
                     className="form-input pl-11 pr-12"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-2 text-[#777c72] hover:bg-[#f7f5ef]"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-2 text-[#777c72] hover:bg-[#f1f4ee]"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
               </label>
 
-              <button type="submit" disabled={loading} className="btn-primary justify-center">
-                {loading ? 'Signing in...' : 'Sign in'}
+              <button type="submit" disabled={loading} className="btn-primary mt-2 w-full justify-center">
+                {loading ? 'Signing in...' : 'Sign in to workspace'}
               </button>
             </form>
 
-            <p className="mt-6 text-center text-sm text-[#5d6258]">
-              No account yet? <Link to="/register" className="font-semibold text-[#2f6f4e]">Create one</Link>
-            </p>
+          <div className="aa-auth__footer">
+            New to the network? <Link to="/register">Create an account</Link>
           </div>
-        </main>
-      </div>
+        </div>
+      </main>
     </div>
   );
 };

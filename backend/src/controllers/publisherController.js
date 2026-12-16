@@ -5,9 +5,11 @@ const { query } = require('../config/database');
 const submitWebsite = async (req, res) => {
   try {
     const { name, url, category, monthly_visitors } = req.body;
+    const cleanName = typeof name === 'string' ? name.trim() : '';
+    const cleanUrl = typeof url === 'string' ? url.trim() : '';
 
     // Validation
-    if (!name || !url) {
+    if (!cleanName || !cleanUrl) {
       return res.status(400).json({
         success: false,
         message: 'Website name and URL are required'
@@ -16,14 +18,24 @@ const submitWebsite = async (req, res) => {
 
     // Check if URL already exists
     const existing = await query(
-      'SELECT id FROM websites WHERE url = $1',
-      [url]
+      'SELECT id, publisher_id FROM websites WHERE url = $1',
+      [cleanUrl]
     );
 
     if (existing.rows.length > 0) {
-      return res.status(400).json({
+      const alreadyOwnedByPublisher = String(existing.rows[0].publisher_id) === String(req.user.id);
+
+      if (alreadyOwnedByPublisher) {
+        return res.status(200).json({
+          success: true,
+          message: 'This website is already in your publisher workspace.',
+          data: existing.rows[0]
+        });
+      }
+
+      return res.status(409).json({
         success: false,
-        message: 'This website is already registered'
+        message: 'This website is already registered on the platform. Contact support if you believe this is an error.'
       });
     }
 
@@ -32,7 +44,7 @@ const submitWebsite = async (req, res) => {
       `INSERT INTO websites (publisher_id, name, url, category, monthly_visitors, status)
        VALUES ($1, $2, $3, $4, $5, 'pending')
        RETURNING *`,
-      [req.user.id, name, url, category || null, monthly_visitors || null]
+      [req.user.id, cleanName, cleanUrl, category || null, monthly_visitors || null]
     );
 
     res.status(201).json({

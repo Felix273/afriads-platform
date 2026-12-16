@@ -12,7 +12,8 @@ const createCampaign = async (req, res) => {
       end_date,
       bid_type,
       bid_amount,
-      targeting
+      targeting,
+      campaign_plan
     } = req.body;
 
     // Validation
@@ -45,8 +46,8 @@ const createCampaign = async (req, res) => {
 
     // Create campaign
     const result = await query(
-      `INSERT INTO campaigns (advertiser_id, name, daily_budget, total_budget, start_date, end_date, bid_type, bid_amount, status)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'draft')
+      `INSERT INTO campaigns (advertiser_id, name, daily_budget, total_budget, start_date, end_date, bid_type, bid_amount, status, campaign_plan)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'draft', $9)
        RETURNING *`,
       [
         req.user.id,
@@ -56,7 +57,8 @@ const createCampaign = async (req, res) => {
         start_date || null,
         end_date || null,
         bid_type,
-        bid_amount
+        bid_amount,
+        campaign_plan && typeof campaign_plan === 'object' ? campaign_plan : null
       ]
     );
 

@@ -30,6 +30,7 @@ CREATE TABLE campaigns (
     end_date TIMESTAMP,
     bid_type VARCHAR(20) DEFAULT 'cpm' CHECK (bid_type IN ('cpm', 'cpc', 'cpa')),
     bid_amount DECIMAL(10, 4) NOT NULL,
+    campaign_plan JSONB,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

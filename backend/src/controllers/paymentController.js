@@ -10,6 +10,7 @@ const {
   initiateSTKPush,
   querySTKPushStatus,
   normalizePhoneNumber,
+  normalizeMpesaAmount,
   extractCallbackItems
 } = require('../services/mpesaService');
 
@@ -112,7 +113,8 @@ class PaymentController {
       const userId = req.user.id;
 
       // Validation
-      if (!amount || amount <= 0) {
+      const numericAmount = Number(amount);
+      if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
         return res.status(400).json({ error: 'Invalid amount' });
       }
 
@@ -123,11 +125,22 @@ class PaymentController {
       const normalizedMethod = payment_method.toLowerCase();
       const transactionId = `${normalizedMethod.toUpperCase()}-${Date.now()}-${userId}`;
       let mpesaResult = null;
+      const paymentAmount = normalizedMethod === 'mpesa'
+        ? normalizeMpesaAmount(numericAmount)
+        : numericAmount;
 
       if (normalizedMethod === 'mpesa' && !normalizePhoneNumber(phone_number)) {
         return res.status(400).json({
           error: 'A valid Kenyan M-Pesa phone number is required, for example 254712345678'
         });
+      }
+
+      if (
+        normalizedMethod === 'mpesa' &&
+        currency &&
+        String(currency).toUpperCase() !== 'KES'
+      ) {
+        return res.status(400).json({ error: 'M-Pesa payments must use KES' });
       }
 
       if (normalizedMethod === 'mpesa') {
@@ -137,8 +150,8 @@ class PaymentController {
       // Create payment record
       const payment = await Payment.create({
         user_id: userId,
-        amount,
-        currency: currency || 'KES',
+        amount: paymentAmount,
+        currency: normalizedMethod === 'mpesa' ? 'KES' : (currency || 'KES'),
         payment_method: normalizedMethod,
         transaction_id: transactionId,
         payment_gateway: normalizedMethod,
@@ -154,7 +167,7 @@ class PaymentController {
       if (normalizedMethod === 'mpesa') {
         try {
           mpesaResult = await initiateSTKPush({
-            amount,
+            amount: paymentAmount,
             phoneNumber: phone_number,
             accountReference: transactionId,
             transactionDescription: description || 'AfriAds wallet top up'
@@ -201,7 +214,7 @@ class PaymentController {
       }
 
       // Log activity
-      await ActivityLog.logPayment(userId, payment.id, amount, req.ip);
+      await ActivityLog.logPayment(userId, payment.id, paymentAmount, req.ip);
 
       res.status(201).json({
         success: true,
@@ -212,7 +225,7 @@ class PaymentController {
           merchant_request_id: mpesaResult?.response?.MerchantRequestID,
           account_reference: transactionId,
           phone_number: normalizePhoneNumber(phone_number),
-          amount,
+          amount: paymentAmount,
           customer_message: mpesaResult?.response?.CustomerMessage || 'Check your phone and enter your M-Pesa PIN.'
         } : null,
         message: 'Payment initiated successfully'

@@ -1,6 +1,6 @@
 // src/pages/PaymentHistory.js
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, CreditCard, Filter, Phone, Plus, ReceiptText, WalletCards } from 'lucide-react';
+import { ArrowRight, CheckCircle2, CreditCard, Filter, Phone, Plus, ReceiptText, WalletCards } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import { paymentAPI } from '../services/paymentService';
 
@@ -51,6 +51,20 @@ const PaymentHistory = () => {
       return;
     }
 
+    if (paymentMethod === 'mpesa') {
+      const phoneDigits = phoneNumber.replace(/\D/g, '');
+      const validPhone = (
+        (phoneDigits.startsWith('254') && phoneDigits.length === 12)
+        || (phoneDigits.startsWith('0') && phoneDigits.length === 10)
+        || ((phoneDigits.startsWith('7') || phoneDigits.startsWith('1')) && phoneDigits.length === 9)
+      );
+
+      if (!validPhone) {
+        setFormError('Enter a valid Kenyan M-Pesa phone number, for example 254712345678');
+        return;
+      }
+    }
+
     if (paymentMethod === 'mpesa' && mpesaStatus?.configured === false) {
       setFormError(`M-Pesa sandbox is missing: ${mpesaStatus.missing.join(', ')}`);
       return;
@@ -78,70 +92,74 @@ const PaymentHistory = () => {
   };
 
   return (
-    <div className="app-shell">
+    <div className="app-shell aa-wallet">
       <Navbar />
 
-      <main className="aa-wide py-8">
-        <section className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-          <div className="data-card p-6 sm:p-8">
-            <p className="section-kicker">Wallet</p>
-            <h1 className="aa-heading mt-3">
-              Fund campaigns through a controlled payment flow.
-            </h1>
-            <p className="aa-body mt-4">
+      <main className="aa-wide aa-wallet__main">
+        <section className="aa-wallet__top">
+          <div className="aa-wallet__story">
+            <p className="aa-wallet__eyebrow"><span /> YOUR WALLET</p>
+            <h1>Put your next<br />campaign <em>in motion.</em></h1>
+            <p className="aa-wallet__story-copy">
               Start with the M-Pesa sandbox, verify STK push behavior, then switch to live credentials when the account is approved.
             </p>
 
-            <div className="mt-8 grid gap-3 sm:grid-cols-3">
-              <Metric label="Payments" value={stats?.total_payments || 0} icon={ReceiptText} color="#315f8c" />
-              <Metric label="Completed" value={`KES ${parseFloat(stats?.total_completed || 0).toFixed(2)}`} icon={CheckCircle2} color="#2f6f4e" />
-              <Metric label="Pending" value={`KES ${parseFloat(stats?.total_pending || 0).toFixed(2)}`} icon={WalletCards} color="#2f6f4e" />
+            <div className="aa-wallet__metrics">
+              <Metric label="Payments" value={stats?.total_payments || 0} icon={ReceiptText} />
+              <Metric label="Completed" value={`KES ${parseFloat(stats?.total_completed || 0).toFixed(2)}`} icon={CheckCircle2} />
+              <Metric label="Pending" value={`KES ${parseFloat(stats?.total_pending || 0).toFixed(2)}`} icon={WalletCards} />
             </div>
           </div>
 
-          <div className="data-card p-6 sm:p-8">
-            <div className="flex items-start justify-between gap-4">
+          <div className="aa-wallet__topup">
+            <div className="aa-wallet__topup-heading">
               <div>
-                <p className="section-kicker">Top Up</p>
-                <h2 className="mt-2 text-[28px] font-normal leading-[1.14] text-[#151713]">Add campaign funds</h2>
+                <p className="aa-wallet__eyebrow"><span /> ADD FUNDS</p>
+                <h2>Make a deposit.</h2>
               </div>
               <MpesaBadge status={mpesaStatus} />
             </div>
 
             {formError && (
-              <div className="mt-5 rounded-lg bg-[#f7f5ef] px-4 py-3 text-sm font-medium text-black/80">
+              <div className="aa-wallet__notice aa-wallet__notice--error" role="alert">
                 {formError}
               </div>
             )}
 
             {instructions && (
-              <div className="mt-5 rounded-lg bg-[#f7f5ef] p-4 text-sm text-black/80">
-                <p className="font-semibold">M-Pesa STK push sent</p>
-                <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                  <span>Phone: {instructions.phone_number}</span>
-                  <span>Amount: KES {parseFloat(instructions.amount || 0).toFixed(2)}</span>
-                  <span>Reference: {instructions.account_reference}</span>
-                  <span>Checkout: {instructions.checkout_request_id}</span>
+              <div className="aa-wallet__notice aa-wallet__notice--success" role="status">
+                <p><CheckCircle2 className="h-4 w-4" /> M-Pesa STK push sent</p>
+                <div>
+                  <span>Phone <strong>{instructions.phone_number}</strong></span>
+                  <span>Amount <strong>KES {parseFloat(instructions.amount || 0).toFixed(2)}</strong></span>
+                  <span>Reference <strong>{instructions.account_reference}</strong></span>
+                  <span>Checkout <strong>{instructions.checkout_request_id}</strong></span>
                 </div>
-                <p className="mt-3">{instructions.customer_message}</p>
+                <small>{instructions.customer_message}</small>
               </div>
             )}
 
-            <form onSubmit={handleCreatePayment} className="mt-6 grid gap-4">
-              <div className="grid gap-4 sm:grid-cols-2">
+            <form onSubmit={handleCreatePayment} className="aa-wallet__form">
+              <div className="aa-wallet__form-row">
                 <Field label="Amount">
                   <input
                     type="number"
                     min="1"
-                    step="0.01"
+                    step="1"
                     value={amount}
                     onChange={(event) => setAmount(event.target.value)}
                     placeholder="5000"
+                    aria-label="Amount in Kenyan shillings"
                     className="form-input"
                   />
                 </Field>
                 <Field label="Method">
-                  <select value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value)} className="form-input">
+                  <select
+                    value={paymentMethod}
+                    onChange={(event) => setPaymentMethod(event.target.value)}
+                    className="form-input"
+                    aria-label="Payment method"
+                  >
                     <option value="mpesa">M-Pesa</option>
                     <option value="card">Card</option>
                     <option value="bank_transfer">Bank Transfer</option>
@@ -153,9 +171,13 @@ const PaymentHistory = () => {
                   <div className="relative">
                     <Phone className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7a8175]" />
                     <input
+                      type="tel"
+                      inputMode="tel"
+                      required
                       value={phoneNumber}
                       onChange={(event) => setPhoneNumber(event.target.value)}
                       placeholder="254712345678"
+                      aria-label="M-Pesa phone number"
                       className="form-input pl-11"
                     />
                   </div>
@@ -164,32 +186,30 @@ const PaymentHistory = () => {
               <button
                 type="submit"
                 disabled={submitting || (paymentMethod === 'mpesa' && mpesaStatus?.configured === false)}
-                className="btn-primary justify-center disabled:opacity-60"
+                className="aa-wallet__submit"
               >
                 <Plus className="h-4 w-4" />
-                {submitting ? 'Initiating...' : 'Initiate payment'}
+                {submitting ? 'Initiating payment…' : 'Add funds'}
+                {!submitting && <ArrowRight className="h-4 w-4" />}
               </button>
             </form>
           </div>
         </section>
 
-        <section className="data-card mt-6 overflow-hidden">
-          <div className="flex flex-col gap-4 border-b border-[#e0ddd3] px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
+        <section className="aa-wallet__ledger">
+          <div className="aa-wallet__ledger-heading">
             <div>
-              <p className="section-kicker">Ledger</p>
-              <h2 className="mt-2 text-[28px] font-normal leading-[1.14] text-[#151713]">Payment history</h2>
+              <p className="aa-wallet__eyebrow"><span /> YOUR LEDGER</p>
+              <h2>Payment history<span>.</span></h2>
             </div>
-            <div className="flex items-center gap-2 overflow-x-auto">
-              <Filter className="h-4 w-4 shrink-0 text-[#666d62]" />
+            <div className="aa-wallet__filters" role="group" aria-label="Filter payments by status">
+              <Filter className="h-4 w-4 shrink-0" aria-hidden="true" />
               {['all', 'completed', 'pending', 'failed'].map((status) => (
                 <button
                   key={status}
                   onClick={() => setFilter(status)}
-                  className={`rounded-md px-3 py-2 text-sm font-semibold transition ${
-                    filter === status
-                      ? 'bg-[#2f6f4e] text-white'
-                      : 'bg-[#f7f5ef] text-black/70 hover:underline'
-                  }`}
+                  className={filter === status ? 'is-selected' : ''}
+                  aria-pressed={filter === status}
                 >
                   {status.charAt(0).toUpperCase() + status.slice(1)}
                 </button>
@@ -197,39 +217,40 @@ const PaymentHistory = () => {
             </div>
           </div>
 
-          <div className="p-6">
+          <div className="aa-wallet__table-area">
             {loading ? (
-              <div className="py-12 text-center text-sm text-[#666d62]">Loading payments...</div>
+              <div className="aa-wallet__loading" role="status">Loading your payment history...</div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="min-w-full text-left text-sm">
+              <div className="aa-wallet__table-wrap">
+                <table className="aa-wallet__table">
                   <thead>
-                    <tr className="border-b border-[#e0ddd3] text-xs font-semibold uppercase text-[#6b7268]">
-                      <th className="px-4 py-3">Date</th>
-                      <th className="px-4 py-3">Transaction</th>
-                      <th className="px-4 py-3">Amount</th>
-                      <th className="px-4 py-3">Method</th>
-                      <th className="px-4 py-3">Status</th>
-                      <th className="px-4 py-3">Description</th>
+                    <tr>
+                      <th>Date</th>
+                      <th>Transaction</th>
+                      <th>Amount</th>
+                      <th>Method</th>
+                      <th>Status</th>
+                      <th>Description</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#ebe7dc]">
+                  <tbody>
                     {filteredPayments.length === 0 ? (
                       <tr>
-                        <td colSpan="6" className="px-4 py-12 text-center text-[#666d62]">
-                          <CreditCard className="mx-auto mb-3 h-8 w-8 text-[#b9b5aa]" />
-                          No payments found
+                        <td colSpan="6" className="aa-wallet__empty-cell">
+                          <span><CreditCard className="h-6 w-6" /></span>
+                          <strong>{filter === 'all' ? 'No payments yet' : `No ${filter} payments`}</strong>
+                          <small>{filter === 'all' ? 'Your deposits and payment activity will appear here.' : 'Try another status filter to see more activity.'}</small>
                         </td>
                       </tr>
                     ) : (
                       filteredPayments.map((payment) => (
-                        <tr key={payment.id} className="transition hover:bg-[#f7f5ef]">
-                          <td className="px-4 py-4 text-[#30342e]">{new Date(payment.created_at).toLocaleDateString()}</td>
-                          <td className="px-4 py-4 font-semibold text-[#151713]">{payment.transaction_id || '-'}</td>
-                          <td className="px-4 py-4 text-[#30342e]">KES {parseFloat(payment.amount || 0).toFixed(2)}</td>
-                          <td className="px-4 py-4 text-[#30342e]">{payment.payment_method}</td>
-                          <td className="px-4 py-4"><StatusPill status={payment.status} /></td>
-                          <td className="px-4 py-4 text-[#5f665b]">{payment.description || '-'}</td>
+                        <tr key={payment.id}>
+                          <td>{new Date(payment.created_at).toLocaleDateString()}</td>
+                          <td className="aa-wallet__transaction">{payment.transaction_id || '-'}</td>
+                          <td className="aa-wallet__amount">KES {parseFloat(payment.amount || 0).toFixed(2)}</td>
+                          <td>{payment.payment_method}</td>
+                          <td><StatusPill status={payment.status} /></td>
+                          <td>{payment.description || '-'}</td>
                         </tr>
                       ))
                     )}
@@ -251,12 +272,9 @@ const Field = ({ label, children }) => (
   </label>
 );
 
-const Metric = ({ label, value, icon: Icon, color }) => (
-  <div className="metric-card">
-    <p className="flex items-center gap-2 text-sm text-[#666d62]">
-      <Icon className="h-4 w-4" style={{ color }} />
-      {label}
-    </p>
+const Metric = ({ label, value, icon: Icon }) => (
+  <div className="aa-wallet__metric">
+    <p><Icon className="h-4 w-4" /> {label}</p>
     <strong>{value}</strong>
   </div>
 );
@@ -264,29 +282,22 @@ const Metric = ({ label, value, icon: Icon, color }) => (
 const MpesaBadge = ({ status }) => {
   if (!status) {
     return (
-      <span className="rounded-[980px] bg-[#f7f5ef] px-3 py-1 text-xs font-semibold text-black/60">
+      <span className="aa-wallet__mpesa-badge">
         Checking M-Pesa
       </span>
     );
   }
 
   return (
-    <span className={`rounded-[980px] px-3 py-1 text-xs font-semibold ${
-      status.configured
-        ? 'bg-[#2f6f4e] text-white'
-        : 'bg-[#f7f5ef] text-black/60'
-    }`}>
+    <span className={`aa-wallet__mpesa-badge ${status.configured ? 'is-ready' : ''}`}>
       {status.configured ? `${status.environment} ready` : 'M-Pesa setup needed'}
     </span>
   );
 };
 
 const StatusPill = ({ status }) => (
-  <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
-    status === 'completed'
-      ? 'bg-[#2f6f4e] text-white'
-      : 'bg-[#f7f5ef] text-black/60'
-  }`}>
+  <span className={`aa-wallet__status ${status === 'completed' ? 'is-completed' : ''} ${status === 'failed' ? 'is-failed' : ''}`}>
+    <i />
     {status}
   </span>
 );

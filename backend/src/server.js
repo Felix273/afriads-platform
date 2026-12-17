@@ -12,6 +12,7 @@ const adPlacementRoutes = require('./routes/adPlacementRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 
 const app = express();
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 5000;
 const isDevelopment = process.env.NODE_ENV !== 'production';
 
@@ -98,7 +99,8 @@ app.use('/uploads', express.static('src/uploads', {
 // Rate limiting
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: parseInt(process.env.API_RATE_LIMIT_MAX || '1000', 10)
+  max: parseInt(process.env.API_RATE_LIMIT_MAX || '1000', 10),
+  validate: { xForwardedForHeader: false }
 });
 app.use('/api/', limiter);
 

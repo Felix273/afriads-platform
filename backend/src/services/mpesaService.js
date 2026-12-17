@@ -131,16 +131,27 @@ const getAccessToken = async () => {
     .from(`${config.consumerKey}:${config.consumerSecret}`)
     .toString('base64');
 
-  const response = await axios.get(
-    `${config.baseUrl}/oauth/v1/generate?grant_type=client_credentials`,
-    {
-      headers: {
-        Authorization: `Basic ${auth}`,
-        Accept: 'application/json'
-      },
-      timeout: 15000
-    }
-  );
+  let response;
+  try {
+    response = await axios.get(
+      `${config.baseUrl}/oauth/v1/generate?grant_type=client_credentials`,
+      {
+        headers: {
+          Authorization: `Basic ${auth}`,
+          Accept: 'application/json'
+        },
+        timeout: 15000
+      }
+    );
+  } catch (err) {
+    console.error('Daraja token call failed:', {
+      status: err.response?.status,
+      data: err.response?.data,
+      keyLength: (config.consumerKey || '').length,
+      secretLength: (config.consumerSecret || '').length
+    });
+    throw err;
+  }
 
   return response.data.access_token;
 };
@@ -183,17 +194,33 @@ const initiateSTKPush = async ({ amount, phoneNumber, accountReference, transact
     TransactionDesc: description
   };
 
-  const response = await axios.post(
-    `${config.baseUrl}/mpesa/stkpush/v1/processrequest`,
-    payload,
-    {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json'
-      },
-      timeout: 20000
-    }
-  );
+  let response;
+  try {
+    response = await axios.post(
+      `${config.baseUrl}/mpesa/stkpush/v1/processrequest`,
+      payload,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        timeout: 20000
+      }
+    );
+  } catch (err) {
+    console.error('STK push call failed:', {
+      status: err.response?.status,
+      data: err.response?.data,
+      headers: err.response?.headers,
+      sentCallback: payload.CallBackURL,
+      sentShortCode: payload.BusinessShortCode,
+      sentAmount: payload.Amount,
+      sentPhone: payload.PhoneNumber,
+      sentReference: payload.AccountReference,
+      sentDesc: payload.TransactionDesc
+    });
+    throw err;
+  }
 
   if (String(response.data?.ResponseCode) !== '0') {
     const error = new Error(

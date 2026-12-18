@@ -4,6 +4,7 @@ const jwt = require('jsonwebtoken');
 const { query } = require('../config/database');
 
 const jwtExpiresIn = process.env.JWT_EXPIRE || '7d';
+const adminJwtExpiresIn = process.env.ADMIN_JWT_EXPIRE || '12h';
 
 // Register new user
 const register = async (req, res) => {
@@ -175,6 +176,81 @@ const login = async (req, res) => {
   }
 };
 
+// Admin-only login
+const adminLogin = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({
+        success: false,
+        message: 'Email and password are required'
+      });
+    }
+
+    const result = await query(
+      'SELECT * FROM users WHERE email = $1',
+      [email.toLowerCase()]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid email or password'
+      });
+    }
+
+    const user = result.rows[0];
+
+    if (user.status !== 'active') {
+      return res.status(403).json({
+        success: false,
+        message: 'Account is not active. Please contact support.'
+      });
+    }
+
+    const isPasswordValid = await bcrypt.compare(password, user.password_hash);
+
+    if (!isPasswordValid) {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid email or password'
+      });
+    }
+
+    if (user.user_type !== 'admin') {
+      return res.status(403).json({
+        success: false,
+        message: 'Access denied. Admin account required.'
+      });
+    }
+
+    const token = jwt.sign(
+      { userId: user.id, userType: user.user_type },
+      process.env.JWT_SECRET,
+      { expiresIn: adminJwtExpiresIn }
+    );
+
+    delete user.password_hash;
+
+    res.json({
+      success: true,
+      message: 'Admin login successful',
+      data: {
+        user,
+        token
+      }
+    });
+  } catch (error) {
+    console.error('Admin login error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Admin login failed',
+      error: error.message
+    });
+  }
+};
+
 // Get current user profile
 const getProfile = async (req, res) => {
   try {
@@ -232,6 +308,7 @@ const updateProfile = async (req, res) => {
 module.exports = {
   register,
   login,
+  adminLogin,
   getProfile,
   updateProfile
 };

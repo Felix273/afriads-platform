@@ -2,7 +2,7 @@
 const express = require('express');
 const router = express.Router();
 const payoutController = require('../controllers/payoutController');
-const { authenticate } = require('../middleware/auth');
+const { authenticate, isAdmin } = require('../middleware/auth');
 
 // Public callbacks for Safaricom Daraja B2C payouts (Safaricom does not send user JWT)
 router.post('/mpesa/b2c/result', payoutController.handleB2CResult);
@@ -24,9 +24,9 @@ router.get('/stats/summary', payoutController.getPayoutStats);
 router.get('/info/minimum', payoutController.getMinimumPayout);
 
 // Admin routes
-router.get('/admin/pending', payoutController.getPendingPayouts);
-router.put('/admin/:id/approve', payoutController.approvePayout);
-router.put('/admin/:id/reject', payoutController.rejectPayout);
+router.get('/admin/pending', isAdmin, payoutController.getPendingPayouts);
+router.put('/admin/:id/approve', isAdmin, payoutController.approvePayout);
+router.put('/admin/:id/reject', isAdmin, payoutController.rejectPayout);
 
 // Get specific payout by ID
 router.get('/:id', payoutController.getPayoutById);

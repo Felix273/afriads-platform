@@ -1,6 +1,7 @@
 // src/contexts/AuthContext.js
 import React, { createContext, useState, useContext, useEffect, useCallback } from 'react';
 import { authAPI } from '../services/api';
+import { isAdminDomain } from '../utils/domain';
 
 const AuthContext = createContext(null);
 
@@ -9,12 +10,22 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Check if user is logged in on mount
     const token = localStorage.getItem('token');
     const savedUser = localStorage.getItem('user');
-    
+
     if (token && savedUser) {
-      setUser(JSON.parse(savedUser));
+      try {
+        const parsedUser = JSON.parse(savedUser);
+        if (isAdminDomain() && parsedUser?.user_type !== 'admin') {
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
+        } else {
+          setUser(parsedUser);
+        }
+      } catch {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+      }
     }
     setLoading(false);
   }, []);
@@ -23,12 +34,12 @@ export const AuthProvider = ({ children }) => {
     try {
       const response = await authAPI.login({ email, password });
       const { user, token } = response.data.data;
-      
+
       localStorage.setItem('token', token);
       localStorage.setItem('user', JSON.stringify(user));
       setUser(user);
-      
-      return { success: true };
+
+      return { success: true, user };
     } catch (error) {
       return {
         success: false,
@@ -37,16 +48,41 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const adminLogin = async (email, password) => {
+    try {
+      const response = await authAPI.adminLogin({ email, password });
+      const { user, token } = response.data.data;
+
+      if (user?.user_type !== 'admin') {
+        return {
+          success: false,
+          message: 'Access denied. Admin account required.'
+        };
+      }
+
+      localStorage.setItem('token', token);
+      localStorage.setItem('user', JSON.stringify(user));
+      setUser(user);
+
+      return { success: true, user };
+    } catch (error) {
+      return {
+        success: false,
+        message: error.response?.data?.message || 'Admin login failed'
+      };
+    }
+  };
+
   const register = async (userData) => {
     try {
       const response = await authAPI.register(userData);
       const { user, token } = response.data.data;
-      
+
       localStorage.setItem('token', token);
       localStorage.setItem('user', JSON.stringify(user));
       setUser(user);
-      
-      return { success: true };
+
+      return { success: true, user };
     } catch (error) {
       return {
         success: false,
@@ -55,11 +91,11 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const logout = () => {
+  const logout = useCallback(() => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     setUser(null);
-  };
+  }, []);
 
   const refreshUser = useCallback(async () => {
     try {
@@ -67,17 +103,22 @@ export const AuthProvider = ({ children }) => {
       const fresh = response.data.data;
       const saved = JSON.parse(localStorage.getItem('user') || '{}');
       const merged = { ...saved, ...fresh };
+      if (isAdminDomain() && merged?.user_type !== 'admin') {
+        logout();
+        return;
+      }
       localStorage.setItem('user', JSON.stringify(merged));
       setUser(merged);
     } catch (error) {
       console.error('Failed to refresh user:', error);
     }
-  }, []);
+  }, [logout]);
 
   const value = {
     user,
     loading,
     login,
+    adminLogin,
     register,
     logout,
     refreshUser,

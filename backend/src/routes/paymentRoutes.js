@@ -2,7 +2,7 @@
 const express = require('express');
 const router = express.Router();
 const paymentController = require('../controllers/paymentController');
-const { authenticate } = require('../middleware/auth');
+const { authenticate, isAdmin } = require('../middleware/auth');
 
 // Public callback for Safaricom Daraja. Safaricom will not send a JWT.
 router.post('/mpesa/callback', paymentController.handleMpesaCallback);
@@ -32,7 +32,7 @@ router.post('/:id/query-mpesa', paymentController.queryPaymentMpesa);
 router.post('/webhook', paymentController.handleWebhook);
 
 // Admin: Get all payments (admin only)
-router.get('/admin/all', paymentController.getAllPayments);
+router.get('/admin/all', isAdmin, paymentController.getAllPayments);
 
 // Get specific payment by ID
 router.get('/:id', paymentController.getPaymentById);

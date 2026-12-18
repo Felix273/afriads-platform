@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import Notifications from './Notifications';
 import { useAuth } from '../contexts/AuthContext';
+import { getAdminPath, isAdminDomain } from '../utils/domain';
 
 const Navbar = ({ transparent = false }) => {
   const navigate = useNavigate();
@@ -27,7 +28,7 @@ const Navbar = ({ transparent = false }) => {
 
   const handleLogout = () => {
     logout();
-    navigate('/');
+    navigate(isAdminDomain() ? '/login' : '/');
   };
 
   const navLinks = (() => {
@@ -41,9 +42,9 @@ const Navbar = ({ transparent = false }) => {
 
     if (isAdmin) {
       return [
-        { name: 'Ad ops', href: '/admin/ad-ops', icon: LayoutDashboard },
-        { name: 'Approvals', href: '/admin/approvals', icon: FileCheck2 },
-        { name: 'Fraud defense', href: '/admin/fraud', icon: ShieldAlert },
+        { name: 'Ad ops', href: getAdminPath('ad-ops'), icon: LayoutDashboard },
+        { name: 'Approvals', href: getAdminPath('approvals'), icon: FileCheck2 },
+        { name: 'Fraud defense', href: getAdminPath('fraud'), icon: ShieldAlert },
       ];
     }
 
@@ -66,7 +67,7 @@ const Navbar = ({ transparent = false }) => {
     return [];
   })();
 
-  const homePath = isAdmin ? '/admin/ad-ops' : isPublisher ? '/publisher/dashboard' : isAdvertiser ? '/dashboard' : '/';
+  const homePath = isAdmin ? getAdminPath('ad-ops') : isPublisher ? '/publisher/dashboard' : isAdvertiser ? '/dashboard' : '/';
   const userBalance = Number(user?.balance || 0);
   const displayName = user?.first_name || user?.email?.split('@')[0] || 'Account';
   const initials = `${user?.first_name?.[0] || user?.email?.[0] || 'A'}${user?.last_name?.[0] || ''}`.toUpperCase();

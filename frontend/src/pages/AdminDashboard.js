@@ -20,11 +20,12 @@ import Navbar from '../components/Navbar';
 import { activityAPI, payoutAPI } from '../services/paymentService';
 import { adminAPI } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
+import { getAdminPath } from '../utils/domain';
 
 const sections = [
-  { id: 'ad-ops', label: 'Ad Ops', href: '/admin/ad-ops', icon: BarChart3 },
-  { id: 'approvals', label: 'Approvals', href: '/admin/approvals', icon: FileCheck2 },
-  { id: 'fraud', label: 'Fraud', href: '/admin/fraud', icon: ShieldAlert },
+  { id: 'ad-ops', label: 'Ad Ops', href: getAdminPath('ad-ops'), icon: BarChart3 },
+  { id: 'approvals', label: 'Approvals', href: getAdminPath('approvals'), icon: FileCheck2 },
+  { id: 'fraud', label: 'Fraud', href: getAdminPath('fraud'), icon: ShieldAlert },
 ];
 
 const AdminDashboard = () => {

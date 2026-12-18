@@ -2,7 +2,7 @@
 const express = require('express');
 const router = express.Router();
 const activityController = require('../controllers/activityController');
-const { authenticate } = require('../middleware/auth');
+const { authenticate, isAdmin } = require('../middleware/auth');
 
 // All routes require authentication
 router.use(authenticate);
@@ -14,9 +14,9 @@ router.get('/', activityController.getUserActivity);
 router.get('/entity/:type/:id', activityController.getEntityActivity);
 
 // Admin: Get recent activity
-router.get('/admin/recent', activityController.getRecentActivity);
+router.get('/admin/recent', isAdmin, activityController.getRecentActivity);
 
 // Admin: Get activity by action type
-router.get('/admin/action/:action', activityController.getActivityByAction);
+router.get('/admin/action/:action', isAdmin, activityController.getActivityByAction);
 
 module.exports = router;

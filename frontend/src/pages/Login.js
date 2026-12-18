@@ -3,10 +3,12 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { isAdminDomain, MAIN_SITE_URL } from '../utils/domain';
 
 const Login = () => {
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { login, adminLogin } = useAuth();
+  const adminPortal = isAdminDomain();
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -20,41 +22,62 @@ const Login = () => {
     e.preventDefault();
     setError('');
     setLoading(true);
-    const result = await login(formData.email, formData.password);
+    const result = adminPortal
+      ? await adminLogin(formData.email, formData.password)
+      : await login(formData.email, formData.password);
     setLoading(false);
 
-    if (result.success) navigate('/dashboard');
-    else setError(result.message || 'Login failed');
+    if (result.success) {
+      if (adminPortal) {
+        navigate('/ad-ops');
+      } else {
+        navigate(result.user?.user_type === 'admin' ? '/admin/ad-ops' : '/dashboard');
+      }
+    } else {
+      setError(result.message || 'Login failed');
+    }
   };
 
   return (
     <div className="aa-auth">
       <aside className="aa-auth__story">
-        <Link to="/" className="aa-brand aa-brand--inverse" aria-label="AfriAds home">
+        <Link to={adminPortal ? '/login' : '/'} className="aa-brand aa-brand--inverse" aria-label="AfriAds home">
           <span className="aa-brand__mark">A</span>
           <span className="aa-brand__name">afriads<span>.</span></span>
         </Link>
         <div className="aa-auth__story-copy">
-          <span className="aa-home-eyebrow">Good to have you back</span>
-          <h1>Your market is already in motion.</h1>
-          <p>Pick up where you left off. Your campaigns, audience signals, and publisher network are all in one place.</p>
+          <span className="aa-home-eyebrow">
+            {adminPortal ? 'Admin operations' : 'Good to have you back'}
+          </span>
+          <h1>
+            {adminPortal ? 'Network control & moderation.' : 'Your market is already in motion.'}
+          </h1>
+          <p>
+            {adminPortal
+              ? 'Review publisher sites, moderate campaign creatives, and defend traffic quality across AfriAds.'
+              : 'Pick up where you left off. Your campaigns, audience signals, and publisher network are all in one place.'}
+          </p>
         </div>
         <div className="aa-auth__story-foot">
           <span>AFRIADS · EAST AFRICA</span>
-          <span>One network. More signal.</span>
+          <span>{adminPortal ? 'Restricted admin console' : 'One network. More signal.'}</span>
         </div>
       </aside>
 
       <main className="aa-auth__form-wrap">
         <div className="aa-auth__form">
-          <Link to="/" className="aa-brand aa-auth__mobile-brand" aria-label="AfriAds home">
+          <Link to={adminPortal ? '/login' : '/'} className="aa-brand aa-auth__mobile-brand" aria-label="AfriAds home">
             <span className="aa-brand__mark">A</span>
             <span className="aa-brand__name">afriads<span>.</span></span>
           </Link>
 
-          <span className="section-kicker">Workspace access</span>
-          <h2>Welcome back.</h2>
-          <p>Sign in to pick up your work across the AfriAds network.</p>
+          <span className="section-kicker">{adminPortal ? 'Restricted portal' : 'Workspace access'}</span>
+          <h2>{adminPortal ? 'Admin sign in.' : 'Welcome back.'}</h2>
+          <p>
+            {adminPortal
+              ? 'Sign in with an authorized AfriAds administrator account.'
+              : 'Sign in to pick up your work across the AfriAds network.'}
+          </p>
 
           {error && <div className="aa-auth__error" role="alert">{error}</div>}
 
@@ -100,12 +123,20 @@ const Login = () => {
               </label>
 
               <button type="submit" disabled={loading} className="btn-primary mt-2 w-full justify-center">
-                {loading ? 'Signing in...' : 'Sign in to workspace'}
+                {loading
+                  ? 'Signing in...'
+                  : adminPortal
+                    ? 'Sign in to admin console'
+                    : 'Sign in to workspace'}
               </button>
             </form>
 
           <div className="aa-auth__footer">
-            New to the network? <Link to="/register">Create an account</Link>
+            {adminPortal ? (
+              <>Not an administrator? <a href={MAIN_SITE_URL}>Go to AfriAds main site</a></>
+            ) : (
+              <>New to the network? <Link to="/register">Create an account</Link></>
+            )}
           </div>
         </div>
       </main>

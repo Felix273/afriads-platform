@@ -1,7 +1,7 @@
 // src/pages/Login.js
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, LockKeyhole, Mail, Moon, ShieldAlert, Sun } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Eye, EyeOff, LockKeyhole, Mail, Moon, ShieldAlert, Sun } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { isAdminDomain, MAIN_SITE_URL } from '../utils/domain';
 import '../styles/adminSpatial.css';
@@ -50,125 +50,162 @@ const Login = () => {
       <div className={`aa-spatial ${isDark ? 'is-dark' : ''}`}>
         <div className="aa-spatial__backdrop-glow" />
 
-        <div className="relative z-10 flex min-h-screen flex-col items-center justify-between px-4 py-6">
-          <div className="flex w-full max-w-md items-center justify-between rounded-full px-4 py-2 aa-spatial__pill">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#2f6f4e] text-xs font-bold text-white">
+        <div className="relative z-10 mx-auto flex min-h-screen max-w-4xl flex-col items-center justify-between px-4 py-6">
+          {/* Top Floating Glass Bar */}
+          <header className="flex w-full max-w-[820px] items-center justify-between rounded-full px-3.5 py-2 aa-spatial__pill">
+            <div className="flex items-center gap-2.5 pl-1">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#2f6f4e] text-xs font-bold text-white shadow-sm">
                 A
               </span>
-              <span className="text-xs font-semibold">afriads. admin</span>
+              <div className="leading-tight">
+                <p className="text-xs font-semibold">afriads. admin</p>
+                <p className="hidden text-[10px] opacity-65 sm:block">admin.afriads.co.ke</p>
+              </div>
             </div>
 
             <div className="flex items-center rounded-full border border-white/35 bg-white/20 p-0.5 text-xs font-semibold">
               <button
                 type="button"
                 onClick={() => setTheme(false)}
-                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 transition ${
+                className={`inline-flex items-center gap-1 rounded-full px-3 py-1 transition ${
                   !isDark ? 'bg-white text-[#151713] shadow-sm' : 'opacity-75 hover:opacity-100'
                 }`}
               >
-                <Sun className="h-3 w-3" />
+                <Sun className="h-3.5 w-3.5" />
                 Light
               </button>
               <button
                 type="button"
                 onClick={() => setTheme(true)}
-                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 transition ${
+                className={`inline-flex items-center gap-1 rounded-full px-3 py-1 transition ${
                   isDark ? 'bg-white text-[#151713] shadow-sm' : 'opacity-75 hover:opacity-100'
                 }`}
               >
-                <Moon className="h-3 w-3" />
+                <Moon className="h-3.5 w-3.5" />
                 Dark
               </button>
             </div>
-          </div>
+          </header>
 
-          <main className="my-8 w-full max-w-md p-7 sm:p-8 aa-spatial__window">
-            <div className="mb-6 flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#2f6f4e]/20 text-[#2f6f4e] dark:text-[#6ee7b7]">
-                <ShieldAlert className="h-5 w-5" />
-              </div>
+          {/* Main Spatial Bento Window */}
+          <main className="my-8 grid w-full max-w-[820px] gap-4 p-4 sm:p-5 md:grid-cols-[0.92fr_1.08fr] aa-spatial__window">
+            {/* Left Info Glass Tile */}
+            <section className="flex flex-col justify-between p-6 aa-spatial__tile">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider opacity-65">Restricted Portal</p>
-                <h1 className="text-2xl font-semibold tracking-tight">Admin sign in.</h1>
-              </div>
-            </div>
-
-            <p className="mb-5 text-xs leading-relaxed opacity-75">
-              Authorized AfriAds operators only. Sign in to manage ad ops, approvals, payments, users, and traffic rules.
-            </p>
-
-            {error && (
-              <div
-                className="mb-4 rounded-2xl bg-red-500/20 px-4 py-3 text-xs font-semibold text-red-700 dark:text-red-200"
-                role="alert"
-              >
-                {error}
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} className="grid gap-4">
-              <label className="block">
-                <span className="mb-1.5 block text-xs font-semibold opacity-80">Admin email</span>
-                <div className="relative">
-                  <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 opacity-55" />
-                  <input
-                    name="email"
-                    type="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    required
-                    autoComplete="email"
-                    placeholder="admin@afriads.com"
-                    className="aa-spatial__input pl-10"
-                  />
+                <div className="inline-flex items-center gap-2 rounded-full bg-[#22c55e]/20 px-3 py-1 text-[11px] font-semibold text-[#166534] dark:text-[#4ade80]">
+                  <span className="h-2 w-2 rounded-full bg-[#22c55e]" />
+                  Restricted Portal
                 </div>
-              </label>
 
-              <label className="block">
-                <span className="mb-1.5 block text-xs font-semibold opacity-80">Password</span>
-                <div className="relative">
-                  <LockKeyhole className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 opacity-55" />
-                  <input
-                    name="password"
-                    type={showPassword ? 'text' : 'password'}
-                    value={formData.password}
-                    onChange={handleChange}
-                    required
-                    autoComplete="current-password"
-                    className="aa-spatial__input pl-10 pr-11"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1.5 opacity-65 hover:bg-white/25 hover:opacity-100"
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
+                <h1 className="mt-5 text-3xl font-semibold leading-tight tracking-tight">
+                  Network control &amp; moderation.
+                </h1>
+                <p className="mt-3 text-xs leading-relaxed opacity-75">
+                  Operate the AfriAds East Africa network from one spatial glass console—ad ops telemetry, publisher approvals, payments, users, and traffic defense.
+                </p>
+              </div>
+
+              <div className="mt-6 space-y-2.5">
+                {[
+                  'Origin-isolated admin session',
+                  'Role-verified administrator access',
+                  '12-hour signed operator JWT',
+                ].map((item) => (
+                  <div key={item} className="flex items-center gap-2.5 px-3.5 py-2.5 text-xs font-medium aa-spatial__subtile">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#22c55e]" />
+                    <span>{item}</span>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Right Sign-in Glass Tile */}
+            <section className="flex flex-col justify-center p-6 sm:p-7 aa-spatial__tile">
+              <div className="mb-5 flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#2f6f4e]/20 text-[#2f6f4e] dark:text-[#6ee7b7]">
+                  <ShieldAlert className="h-5 w-5" />
                 </div>
-              </label>
+                <div>
+                  <h2 className="text-xl font-semibold tracking-tight">Admin sign in</h2>
+                  <p className="text-xs opacity-65">Authorized operators only</p>
+                </div>
+              </div>
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="mt-2 w-full rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#151713] shadow-md transition hover:opacity-95 disabled:opacity-50"
-              >
-                {loading ? 'Signing in...' : 'Sign in to admin console'}
-              </button>
-            </form>
+              {error && (
+                <div
+                  className="mb-4 rounded-2xl bg-red-500/20 px-4 py-3 text-xs font-semibold text-red-700 dark:text-red-200"
+                  role="alert"
+                >
+                  {error}
+                </div>
+              )}
 
-            <div className="mt-6 border-t border-white/25 pt-4 text-center text-xs opacity-75">
-              Not an administrator?{' '}
-              <a href={MAIN_SITE_URL} className="font-semibold underline underline-offset-4">
-                Go to AfriAds main site
-              </a>
-            </div>
+              <form onSubmit={handleSubmit} className="grid gap-4">
+                <label className="block">
+                  <span className="mb-1.5 block text-xs font-semibold opacity-80">Admin email</span>
+                  <div className="aa-spatial__field">
+                    <Mail className="h-4 w-4 shrink-0 opacity-60" />
+                    <input
+                      name="email"
+                      type="email"
+                      value={formData.email}
+                      onChange={handleChange}
+                      required
+                      autoComplete="email"
+                      placeholder="admin@afriads.com"
+                      className="aa-spatial__field-input"
+                    />
+                  </div>
+                </label>
+
+                <label className="block">
+                  <span className="mb-1.5 block text-xs font-semibold opacity-80">Password</span>
+                  <div className="aa-spatial__field">
+                    <LockKeyhole className="h-4 w-4 shrink-0 opacity-60" />
+                    <input
+                      name="password"
+                      type={showPassword ? 'text' : 'password'}
+                      value={formData.password}
+                      onChange={handleChange}
+                      required
+                      autoComplete="current-password"
+                      placeholder="Enter your password"
+                      className="aa-spatial__field-input"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="shrink-0 rounded-full p-1 opacity-65 transition hover:bg-black/10 hover:opacity-100 dark:hover:bg-white/15"
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </label>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#151713] px-5 py-3 text-sm font-semibold text-white shadow-md transition hover:opacity-90 disabled:opacity-50 dark:bg-white dark:text-[#151713]"
+                >
+                  {loading ? 'Signing in...' : 'Sign in to admin console'}
+                  {!loading && <ArrowRight className="h-4 w-4" />}
+                </button>
+              </form>
+
+              <div className="mt-6 border-t border-white/30 pt-4 text-center text-xs opacity-75">
+                Not an administrator?{' '}
+                <a href={MAIN_SITE_URL} className="font-semibold underline underline-offset-4">
+                  Go to AfriAds main site
+                </a>
+              </div>
+            </section>
           </main>
 
-          <p className="rounded-full px-4 py-1.5 text-[11px] font-medium opacity-75 aa-spatial__pill">
+          {/* Bottom Floating Pill */}
+          <footer className="rounded-full px-5 py-2 text-[11px] font-semibold tracking-wider opacity-80 aa-spatial__pill">
             AFRIADS · EAST AFRICA · ADMIN CONSOLE
-          </p>
+          </footer>
         </div>
       </div>
     );

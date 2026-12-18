@@ -1,5 +1,5 @@
 // src/contexts/AuthContext.js
-import React, { createContext, useState, useContext, useEffect } from 'react';
+import React, { createContext, useState, useContext, useEffect, useCallback } from 'react';
 import { authAPI } from '../services/api';
 
 const AuthContext = createContext(null);
@@ -61,12 +61,26 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
+  const refreshUser = useCallback(async () => {
+    try {
+      const response = await authAPI.getProfile();
+      const fresh = response.data.data;
+      const saved = JSON.parse(localStorage.getItem('user') || '{}');
+      const merged = { ...saved, ...fresh };
+      localStorage.setItem('user', JSON.stringify(merged));
+      setUser(merged);
+    } catch (error) {
+      console.error('Failed to refresh user:', error);
+    }
+  }, []);
+
   const value = {
     user,
     loading,
     login,
     register,
     logout,
+    refreshUser,
     isAuthenticated: !!user,
     isAdvertiser: user?.user_type === 'advertiser',
     isPublisher: user?.user_type === 'publisher',

@@ -3,8 +3,10 @@ import React, { useEffect, useState } from 'react';
 import { ArrowRight, CheckCircle2, CreditCard, Filter, Phone, Plus, ReceiptText, WalletCards } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import { paymentAPI } from '../services/paymentService';
+import { useAuth } from '../contexts/AuthContext';
 
 const PaymentHistory = () => {
+  const { refreshUser } = useAuth();
   const [payments, setPayments] = useState([]);
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -37,9 +39,36 @@ const PaymentHistory = () => {
 
   useEffect(() => {
     fetchData();
+    refreshUser();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const filteredPayments = payments.filter((payment) => filter === 'all' || payment.status === filter);
+
+  const pollPayment = async (paymentId) => {
+    if (!paymentId) return;
+
+    for (let attempt = 0; attempt < 12; attempt += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 5000));
+
+      try {
+        const res = await paymentAPI.queryMpesa(paymentId);
+
+        if (res.data.success) {
+          await fetchData();
+          await refreshUser();
+          return;
+        }
+
+        if (res.data.payment_status === 'failed') {
+          await fetchData();
+          return;
+        }
+      } catch (error) {
+        console.error('Payment poll error:', error);
+      }
+    }
+  };
 
   const handleCreatePayment = async (event) => {
     event.preventDefault();
@@ -84,6 +113,7 @@ const PaymentHistory = () => {
       setAmount('');
       setPhoneNumber('');
       await fetchData();
+      pollPayment(response.data.payment?.id);
     } catch (error) {
       setFormError(error.response?.data?.error || 'Failed to initiate payment');
     } finally {

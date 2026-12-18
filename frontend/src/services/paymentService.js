@@ -17,6 +17,9 @@ export const paymentAPI = {
   // Create payment
   create: (data) => api.post('/payments', data),
   
+  // Ask the backend to query Safaricom for a pending payment
+  queryMpesa: (id) => api.post(`/payments/${id}/query-mpesa`),
+
   // Get payment statistics
   getStats: (params) => api.get('/payments/stats/summary', { params }),
   

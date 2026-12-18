@@ -76,6 +76,8 @@ export const adminAPI = {
   getBlockedIPs: () => api.get('/admin/blocked-ips'),
   blockIP: (data) => api.post('/admin/blocked-ips', data),
   unblockIP: (id) => api.delete(`/admin/blocked-ips/${id}`),
+  getUsers: (params) => api.get('/admin/users', { params }),
+  updateUserStatus: (id, data) => api.put(`/admin/users/${id}/status`, data),
 };
 
 export default api;

@@ -119,6 +119,22 @@ function AppRoutes() {
           }
         />
         <Route
+          path="/payments"
+          element={
+            <AdminRoute>
+              <AdminDashboard />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/users"
+          element={
+            <AdminRoute>
+              <AdminDashboard />
+            </AdminRoute>
+          }
+        />
+        <Route
           path="/fraud"
           element={
             <AdminRoute>
@@ -132,6 +148,8 @@ function AppRoutes() {
         <Route path="/admin/dashboard" element={<Navigate to="/ad-ops" replace />} />
         <Route path="/admin/ad-ops" element={<Navigate to="/ad-ops" replace />} />
         <Route path="/admin/approvals" element={<Navigate to="/approvals" replace />} />
+        <Route path="/admin/payments" element={<Navigate to="/payments" replace />} />
+        <Route path="/admin/users" element={<Navigate to="/users" replace />} />
         <Route path="/admin/fraud" element={<Navigate to="/fraud" replace />} />
 
         <Route path="/" element={<Navigate to="/ad-ops" replace />} />
@@ -180,6 +198,8 @@ function AppRoutes() {
           <Route path="/admin/dashboard" element={<Navigate to="/admin/ad-ops" replace />} />
           <Route path="/admin/ad-ops" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
           <Route path="/admin/approvals" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
+          <Route path="/admin/payments" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
+          <Route path="/admin/users" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
           <Route path="/admin/fraud" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
         </>
       )}

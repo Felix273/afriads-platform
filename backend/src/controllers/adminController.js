@@ -1,3 +1,4 @@
+const net = require('net');
 const { query } = require('../config/database');
 const Notification = require('../models/Notification');
 const ActivityLog = require('../models/ActivityLog');
@@ -180,10 +181,16 @@ const moderateCreative = async (req, res) => {
 
     const owner = ownerResult.rows[0];
     if (owner) {
+      const creativeTitleMap = {
+        approved: 'Creative Approved',
+        active: 'Creative Approved',
+        paused: 'Creative Paused',
+        rejected: 'Creative Rejected'
+      };
       await Notification.create({
         user_id: owner.advertiser_id,
         type: `creative_${status}`,
-        title: status === 'rejected' ? 'Creative Rejected' : 'Creative Approved',
+        title: creativeTitleMap[status] || 'Creative Review Update',
         message: status === 'rejected'
           ? `Your creative "${creative.name}" was rejected.${reason ? ` Reason: ${reason}` : ''}`
           : `Your creative "${creative.name}" is ${status} for campaign "${owner.campaign_name}".`,
@@ -227,13 +234,22 @@ const getBlockedIPs = async (req, res) => {
 const blockIP = async (req, res) => {
   try {
     const { ip_address, reason, block_type = 'permanent', expires_at } = req.body;
+    const normalizedIp = typeof ip_address === 'string' ? ip_address.trim() : '';
 
-    if (!ip_address) {
+    if (!normalizedIp) {
       return res.status(400).json({ success: false, message: 'ip_address is required' });
+    }
+
+    if (net.isIP(normalizedIp) === 0) {
+      return res.status(400).json({ success: false, message: 'Valid IPv4 or IPv6 address is required' });
     }
 
     if (!['permanent', 'temporary'].includes(block_type)) {
       return res.status(400).json({ success: false, message: 'Invalid block type' });
+    }
+
+    if (block_type === 'temporary' && expires_at && Number.isNaN(Date.parse(expires_at))) {
+      return res.status(400).json({ success: false, message: 'Invalid expiration date' });
     }
 
     const result = await query(
@@ -245,7 +261,7 @@ const blockIP = async (req, res) => {
                      block_type = EXCLUDED.block_type,
                      expires_at = EXCLUDED.expires_at
        RETURNING *`,
-      [ip_address, reason || null, req.user.id, block_type, expires_at || null]
+      [normalizedIp, reason || null, req.user.id, block_type, block_type === 'temporary' ? (expires_at || null) : null]
     );
 
     await ActivityLog.create({
@@ -253,7 +269,7 @@ const blockIP = async (req, res) => {
       action: 'block_ip',
       entity_type: 'blocked_ip',
       entity_id: result.rows[0].id,
-      description: `Blocked IP ${ip_address}`,
+      description: `Blocked IP ${normalizedIp}`,
       ip_address: req.ip,
       metadata: { reason, block_type, expires_at }
     });
@@ -290,6 +306,104 @@ const unblockIP = async (req, res) => {
   }
 };
 
+const getUsers = async (req, res) => {
+  try {
+    const { user_type, status, search } = req.query;
+    const conditions = [];
+    const values = [];
+
+    if (user_type && ['advertiser', 'publisher', 'admin'].includes(user_type)) {
+      values.push(user_type);
+      conditions.push(`user_type = ${values.length}`);
+    }
+
+    if (status && ['active', 'suspended', 'pending'].includes(status)) {
+      values.push(status);
+      conditions.push(`status = ${values.length}`);
+    }
+
+    if (search && search.trim()) {
+      values.push(`%${search.trim()}%`);
+      const idx = values.length;
+      conditions.push(`(email ILIKE ${idx} OR COALESCE(first_name, '') ILIKE ${idx} OR COALESCE(last_name, '') ILIKE ${idx} OR COALESCE(company_name, '') ILIKE ${idx})`);
+    }
+
+    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+    const result = await query(
+      `SELECT id, email, user_type, first_name, last_name, company_name, phone, country, balance, status, created_at
+       FROM users
+       ${whereClause}
+       ORDER BY created_at DESC
+       LIMIT 200`,
+      values
+    );
+
+    res.json({ success: true, data: result.rows });
+  } catch (error) {
+    console.error('Get admin users error:', error);
+    res.status(500).json({ success: false, message: 'Failed to load users', error: error.message });
+  }
+};
+
+const updateUserStatus = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status, reason } = req.body;
+
+    if (!['active', 'suspended'].includes(status)) {
+      return res.status(400).json({ success: false, message: 'Invalid status. Must be active or suspended' });
+    }
+
+    if (parseInt(id, 10) === req.user.id) {
+      return res.status(400).json({ success: false, message: 'You cannot change your own admin status' });
+    }
+
+    const existing = await query('SELECT id, email, user_type, status FROM users WHERE id = $1', [id]);
+    if (existing.rows.length === 0) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    if (existing.rows[0].user_type === 'admin') {
+      return res.status(403).json({ success: false, message: 'Cannot suspend or modify another admin account here' });
+    }
+
+    const result = await query(
+      `UPDATE users
+       SET status = $1
+       WHERE id = $2
+       RETURNING id, email, user_type, first_name, last_name, company_name, phone, country, balance, status, created_at`,
+      [status, id]
+    );
+
+    const updatedUser = result.rows[0];
+
+    await Notification.create({
+      user_id: updatedUser.id,
+      type: `account_${status}`,
+      title: status === 'active' ? 'Account Activated' : 'Account Suspended',
+      message: status === 'active'
+        ? 'Your AfriAds account has been reactivated.'
+        : `Your AfriAds account has been suspended.${reason ? ` Reason: ${reason}` : ''}`,
+      data: { status, reason }
+    });
+
+    await ActivityLog.create({
+      user_id: req.user.id,
+      action: `user_${status}`,
+      entity_type: 'user',
+      entity_id: updatedUser.id,
+      description: `Marked user ${updatedUser.email} as ${status}`,
+      ip_address: req.ip,
+      metadata: { reason }
+    });
+
+    res.json({ success: true, data: updatedUser, message: `User ${status}` });
+  } catch (error) {
+    console.error('Update user status error:', error);
+    res.status(500).json({ success: false, message: 'Failed to update user status', error: error.message });
+  }
+};
+
 module.exports = {
   getOverview,
   getPendingWebsites,
@@ -298,5 +412,7 @@ module.exports = {
   moderateCreative,
   getBlockedIPs,
   blockIP,
-  unblockIP
+  unblockIP,
+  getUsers,
+  updateUserStatus
 };

@@ -13,6 +13,7 @@ import {
   Menu,
   Plus,
   ShieldAlert,
+  Users,
   X,
 } from 'lucide-react';
 import Notifications from './Notifications';
@@ -44,6 +45,8 @@ const Navbar = ({ transparent = false }) => {
       return [
         { name: 'Ad ops', href: getAdminPath('ad-ops'), icon: LayoutDashboard },
         { name: 'Approvals', href: getAdminPath('approvals'), icon: FileCheck2 },
+        { name: 'Payments', href: getAdminPath('payments'), icon: CircleDollarSign },
+        { name: 'Users', href: getAdminPath('users'), icon: Users },
         { name: 'Fraud defense', href: getAdminPath('fraud'), icon: ShieldAlert },
       ];
     }

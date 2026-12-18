@@ -17,4 +17,7 @@ router.get('/blocked-ips', adminController.getBlockedIPs);
 router.post('/blocked-ips', adminController.blockIP);
 router.delete('/blocked-ips/:id', adminController.unblockIP);
 
+router.get('/users', adminController.getUsers);
+router.put('/users/:id/status', adminController.updateUserStatus);
+
 module.exports = router;

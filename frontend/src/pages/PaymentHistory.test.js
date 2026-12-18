@@ -3,12 +3,17 @@ import PaymentHistory from './PaymentHistory';
 import { paymentAPI } from '../services/paymentService';
 
 jest.mock('../components/Navbar', () => () => <nav />);
+jest.mock('../contexts/AuthContext', () => {
+  const refreshUser = jest.fn();
+  return { useAuth: () => ({ refreshUser }) };
+});
 jest.mock('../services/paymentService', () => ({
   paymentAPI: {
     getAll: jest.fn(),
     getStats: jest.fn(),
     getMpesaStatus: jest.fn(),
     create: jest.fn(),
+    queryMpesa: jest.fn(),
   },
 }));
 

@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { Bell, X, Check, CheckCheck } from 'lucide-react';
 import { notificationAPI } from '../services/paymentService';
 
-const Notifications = () => {
+const Notifications = ({ glass = false, dark = false }) => {
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
@@ -93,7 +93,13 @@ const Notifications = () => {
     <div className="relative">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 active:scale-95"
+        className={glass
+          ? `relative flex h-9 w-9 items-center justify-center rounded-full border transition active:scale-95 ${
+              dark
+                ? 'border-white/20 bg-white/10 text-white hover:bg-white/20'
+                : 'border-white/60 bg-white/60 text-[#171a16] hover:bg-white/85'
+            }`
+          : 'relative flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 active:scale-95'}
         aria-label="Notifications"
       >
         <Bell className="h-4 w-4" />

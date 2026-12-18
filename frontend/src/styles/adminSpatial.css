@@ -1,0 +1,215 @@
+/* Spatial Glassmorphic Theme for admin.afriads.co.ke */
+.aa-spatial {
+  --sp-bg: radial-gradient(circle at 18% 15%, #efe9df 0%, #dcd4c7 38%, #c6bfb4 74%, #b3aca2 100%);
+  --sp-glass: rgba(242, 239, 234, 0.56);
+  --sp-glass-strong: rgba(255, 255, 255, 0.52);
+  --sp-glass-tile: rgba(255, 255, 255, 0.44);
+  --sp-glass-tile-hover: rgba(255, 255, 255, 0.64);
+  --sp-glass-pill: rgba(245, 242, 237, 0.58);
+  --sp-border: rgba(255, 255, 255, 0.62);
+  --sp-border-soft: rgba(255, 255, 255, 0.36);
+  --sp-ink: #171a16;
+  --sp-ink-muted: #5b6058;
+  --sp-ink-soft: #7b8077;
+  --sp-active-bg: #ffffff;
+  --sp-active-ink: #151713;
+  --sp-shadow: 0 28px 80px rgba(28, 25, 20, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  --sp-tile-shadow: 0 8px 24px rgba(28, 25, 20, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  --sp-accent: #22c55e;
+  --sp-brand: #2f6f4e;
+  --sp-danger: #c0392b;
+  --sp-track: rgba(23, 26, 22, 0.12);
+
+  min-height: 100vh;
+  background: var(--sp-bg);
+  color: var(--sp-ink);
+  position: relative;
+  overflow-x: hidden;
+  transition: background 0.35s ease, color 0.25s ease;
+}
+
+.aa-spatial.is-dark {
+  --sp-bg: radial-gradient(circle at 18% 15%, #232724 0%, #171a18 42%, #0e100f 100%);
+  --sp-glass: rgba(28, 31, 30, 0.64);
+  --sp-glass-strong: rgba(40, 44, 42, 0.62);
+  --sp-glass-tile: rgba(255, 255, 255, 0.075);
+  --sp-glass-tile-hover: rgba(255, 255, 255, 0.13);
+  --sp-glass-pill: rgba(34, 37, 36, 0.68);
+  --sp-border: rgba(255, 255, 255, 0.16);
+  --sp-border-soft: rgba(255, 255, 255, 0.1);
+  --sp-ink: #f4f5f2;
+  --sp-ink-muted: #b6bbb2;
+  --sp-ink-soft: #8c9288;
+  --sp-active-bg: #ffffff;
+  --sp-active-ink: #151713;
+  --sp-shadow: 0 32px 90px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --sp-tile-shadow: 0 10px 28px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --sp-track: rgba(255, 255, 255, 0.16);
+}
+
+.aa-spatial__backdrop-glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(620px circle at 14% 22%, rgba(255, 255, 255, 0.45), transparent 65%),
+    radial-gradient(540px circle at 84% 78%, rgba(47, 111, 78, 0.18), transparent 68%);
+}
+
+.aa-spatial.is-dark .aa-spatial__backdrop-glow {
+  background:
+    radial-gradient(640px circle at 18% 18%, rgba(47, 111, 78, 0.22), transparent 64%),
+    radial-gradient(560px circle at 86% 78%, rgba(255, 255, 255, 0.06), transparent 66%);
+}
+
+.aa-spatial__pill {
+  background: var(--sp-glass-pill);
+  backdrop-filter: blur(26px) saturate(160%);
+  -webkit-backdrop-filter: blur(26px) saturate(160%);
+  border: 1px solid var(--sp-border);
+  box-shadow: var(--sp-tile-shadow);
+}
+
+.aa-spatial__window {
+  background: var(--sp-glass);
+  backdrop-filter: blur(36px) saturate(175%);
+  -webkit-backdrop-filter: blur(36px) saturate(175%);
+  border: 1px solid var(--sp-border);
+  box-shadow: var(--sp-shadow);
+  border-radius: 32px;
+}
+
+.aa-spatial__tile {
+  background: var(--sp-glass-tile);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--sp-border-soft);
+  box-shadow: var(--sp-tile-shadow);
+  border-radius: 22px;
+  transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+.aa-spatial__tile--interactive:hover {
+  background: var(--sp-glass-tile-hover);
+}
+
+.aa-spatial__subtile {
+  background: rgba(255, 255, 255, 0.28);
+  border: 1px solid var(--sp-border-soft);
+  border-radius: 16px;
+}
+
+.aa-spatial.is-dark .aa-spatial__subtile {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.aa-spatial__input {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.42);
+  border: 1px solid var(--sp-border-soft);
+  color: var(--sp-ink);
+  border-radius: 14px;
+  padding: 0.6rem 0.9rem;
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.aa-spatial__input::placeholder {
+  color: var(--sp-ink-soft);
+}
+
+.aa-spatial__input:focus {
+  border-color: var(--sp-brand);
+  background: rgba(255, 255, 255, 0.66);
+}
+
+.aa-spatial.is-dark .aa-spatial__input {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f4f5f2;
+}
+
+.aa-spatial.is-dark .aa-spatial__input:focus {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.aa-spatial__input option {
+  background: #ffffff;
+  color: #171a16;
+}
+
+.aa-spatial.is-dark .aa-spatial__input option {
+  background: #1f2321;
+  color: #f4f5f2;
+}
+
+.aa-spatial__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.aa-spatial__table th {
+  text-align: left;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--sp-ink-soft);
+  font-weight: 600;
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1px solid var(--sp-border-soft);
+}
+
+.aa-spatial__table td {
+  padding: 0.85rem 0.9rem;
+  border-bottom: 1px solid var(--sp-border-soft);
+  color: var(--sp-ink);
+  vertical-align: middle;
+}
+
+.aa-spatial__table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.aa-spatial__table tbody tr:hover td {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.aa-spatial.is-dark .aa-spatial__table tbody tr:hover td {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.aa-spatial__switch {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  background: rgba(23, 26, 22, 0.2);
+  transition: background 0.2s ease;
+  flex-shrink: 0;
+}
+
+.aa-spatial.is-dark .aa-spatial__switch {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.aa-spatial__switch.is-on {
+  background: #22c55e;
+}
+
+.aa-spatial__switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s ease;
+}
+
+.aa-spatial__switch.is-on .aa-spatial__switch-thumb {
+  transform: translateX(20px);
+}

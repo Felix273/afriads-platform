@@ -7,9 +7,6 @@ const { authenticate } = require('../middleware/auth');
 // Public callback for Safaricom Daraja. Safaricom will not send a JWT.
 router.post('/mpesa/callback', paymentController.handleMpesaCallback);
 
-// TEMPORARY diagnostic, remove after debugging
-router.get('/mpesa/probe', paymentController.mpesaProbe);
-
 // All routes require authentication
 router.use(authenticate);
 

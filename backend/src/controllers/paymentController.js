@@ -92,69 +92,6 @@ const completePayment = async ({ payment, status, paidAt = null, metadata = {}, 
 };
 
 class PaymentController {
-  // TEMPORARY diagnostic: tests Daraja from the Render server. Remove after debugging.
-  async mpesaProbe(req, res) {
-    const axios = require('axios');
-    const cfg = getMpesaConfig();
-    const out = { base_url: cfg.baseUrl, node: process.version, tz: process.env.TZ || 'unset' };
-
-    try {
-      const ip = await axios.get('https://api.ipify.org?format=json', { timeout: 8000 });
-      out.outbound_ip = ip.data.ip;
-    } catch (e) {
-      out.outbound_ip_error = e.message;
-    }
-
-    try {
-      const auth = Buffer.from(`${cfg.consumerKey}:${cfg.consumerSecret}`).toString('base64');
-      const r = await axios.get(`${cfg.baseUrl}/oauth/v1/generate?grant_type=client_credentials`, {
-        headers: { Authorization: `Basic ${auth}`, Accept: 'application/json' },
-        timeout: 15000
-      });
-      out.token = { status: r.status, got_access_token: !!r.data?.access_token };
-    } catch (e) {
-      out.token = {
-        status: e.response?.status,
-        body: e.response?.data,
-        server: e.response?.headers?.server,
-        message: e.message
-      };
-    }
-
-    const k = cfg.consumerKey || '';
-    const s = cfg.consumerSecret || '';
-    out.creds = {
-      key_len: k.length,
-      secret_len: s.length,
-      key_has_ws: /\s/.test(k),
-      secret_has_ws: /\s/.test(s),
-      key_has_quotes: /["']/.test(k),
-      secret_has_quotes: /["']/.test(s)
-    };
-    const basic = Buffer.from(`${k}:${s}`).toString('base64');
-    const url = `${cfg.baseUrl}/oauth/v1/generate?grant_type=client_credentials`;
-
-    try {
-      const r = await axios.get(url, {
-        headers: { Authorization: `Basic ${basic}`, Accept: '*/*', 'User-Agent': 'curl/8.5.0' },
-        timeout: 15000
-      });
-      out.token_curl_ua = { status: r.status, got_access_token: !!r.data?.access_token };
-    } catch (e) {
-      out.token_curl_ua = { status: e.response?.status, body: e.response?.data, message: e.message };
-    }
-
-    try {
-      const r = await fetch(url, { headers: { Authorization: `Basic ${basic}`, 'User-Agent': 'curl/8.5.0' } });
-      const t = await r.text();
-      out.token_fetch = { status: r.status, body: t.slice(0, 200), server: r.headers.get('server') };
-    } catch (e) {
-      out.token_fetch = { error: e.message };
-    }
-
-    res.json(out);
-  }
-
   async getMpesaStatus(req, res) {
     try {
       const status = getConfigStatus();

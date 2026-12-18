@@ -27,7 +27,11 @@ class ActivityController {
       const { type, id } = req.params;
       const { limit = 50 } = req.query;
 
-      const activities = await ActivityLog.findByEntity(type, parseInt(id), parseInt(limit));
+      const allActivities = await ActivityLog.findByEntity(type, parseInt(id), parseInt(limit));
+      // Non-admins only see log rows they created themselves
+      const activities = req.user.user_type === 'admin'
+        ? allActivities
+        : allActivities.filter((a) => a.user_id === req.user.id);
 
       res.json({
         success: true,

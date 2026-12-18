@@ -6,58 +6,83 @@ const ActivityLog = require('../models/ActivityLog');
 const { pool } = require('../config/database');
 
 class PayoutController {
-  // Request a payout
+  // Request a payout (amount validated; pending requests count as held funds)
   async requestPayout(req, res) {
+    const { payout_method, account_details, description } = req.body;
+    const userId = req.user.id;
+    const amount = Math.round(Number(req.body.amount) * 100) / 100;
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+      return res.status(400).json({ error: 'Invalid amount' });
+    }
+
+    const client = await pool.connect();
+    let payout = null;
+
     try {
-      const { amount, payout_method, account_details, description } = req.body;
-      const userId = req.user.id;
+      await client.query('BEGIN');
 
-      // Validation
-      if (!amount || amount <= 0) {
-        return res.status(400).json({ error: 'Invalid amount' });
-      }
-
-      // Check minimum payout
-      const minimumPayout = await Payout.getMinimumPayoutAmount();
-      if (amount < minimumPayout) {
-        return res.status(400).json({ 
-          error: `Minimum payout amount is KES ${minimumPayout}` 
-        });
-      }
-
-      // Check user balance
-      const userResult = await pool.query(
-        'SELECT balance, user_type FROM users WHERE id = $1',
+      const userResult = await client.query(
+        'SELECT balance, user_type FROM users WHERE id = $1 FOR UPDATE',
         [userId]
       );
       const user = userResult.rows[0];
 
-      if (user.user_type !== 'publisher') {
+      if (!user || user.user_type !== 'publisher') {
+        await client.query('ROLLBACK');
         return res.status(403).json({ error: 'Only publishers can request payouts' });
       }
 
-      if (user.balance < amount) {
-        return res.status(400).json({ 
+      const minimumPayout = await Payout.getMinimumPayoutAmount();
+      if (amount < minimumPayout) {
+        await client.query('ROLLBACK');
+        return res.status(400).json({ error: `Minimum payout amount is KES ${minimumPayout}` });
+      }
+
+      const heldResult = await client.query(
+        "SELECT COALESCE(SUM(amount), 0) AS held FROM payouts WHERE publisher_id = $1 AND status = 'pending'",
+        [userId]
+      );
+      const available = Number(user.balance) - Number(heldResult.rows[0].held);
+
+      if (available < amount) {
+        await client.query('ROLLBACK');
+        return res.status(400).json({
           error: 'Insufficient balance',
-          available: user.balance,
+          available: Math.max(available, 0),
           requested: amount
         });
       }
 
-      // Create payout request
-      const payout = await Payout.create({
-        publisher_id: userId,
-        amount,
-        currency: 'KES',
-        payout_method: payout_method || 'mpesa',
-        account_details,
-        description
-      });
+      const inserted = await client.query(
+        `INSERT INTO payouts (
+           publisher_id, amount, currency, payout_method,
+           account_details, status, description, requested_at
+         )
+         VALUES ($1, $2, 'KES', $3, $4, 'pending', $5, CURRENT_TIMESTAMP)
+         RETURNING *`,
+        [
+          userId,
+          amount,
+          payout_method || 'mpesa',
+          account_details ? JSON.stringify(account_details) : null,
+          description || null
+        ]
+      );
+      payout = inserted.rows[0];
 
-      // Log activity
+      await client.query('COMMIT');
+    } catch (error) {
+      await client.query('ROLLBACK').catch(() => {});
+      console.error('Request payout error:', error);
+      return res.status(500).json({ error: 'Failed to request payout' });
+    } finally {
+      client.release();
+    }
+
+    try {
       await ActivityLog.logPayoutRequest(userId, payout.id, amount, req.ip);
 
-      // Notify user
       await Notification.create({
         user_id: userId,
         type: 'payout_requested',
@@ -65,16 +90,15 @@ class PayoutController {
         message: `Your payout request of KES ${amount} has been submitted and is pending approval.`,
         data: { payout_id: payout.id, amount }
       });
-
-      res.status(201).json({
-        success: true,
-        payout,
-        message: 'Payout request submitted successfully'
-      });
-    } catch (error) {
-      console.error('Request payout error:', error);
-      res.status(500).json({ error: 'Failed to request payout' });
+    } catch (sideEffectError) {
+      console.error('Request payout side-effect error:', sideEffectError);
     }
+
+    res.status(201).json({
+      success: true,
+      payout,
+      message: 'Payout request submitted successfully'
+    });
   }
 
   // Get user's payouts

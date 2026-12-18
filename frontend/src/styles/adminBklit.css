@@ -1,0 +1,39 @@
+/* Bklit-inspired chart & analytics tokens mapped to AfriAds brand palette */
+:root {
+  --chart-1: #2f6f4e;
+  --chart-2: #4b7f5a;
+  --chart-3: #315f8c;
+  --chart-4: #7f5b17;
+  --chart-5: #9ab99f;
+  --chart-positive: #2f6f4e;
+  --chart-negative: #8f3024;
+  --chart-grid: #e4e6de;
+  --chart-label: #777d70;
+  --chart-tooltip-bg: #151713;
+  --chart-tooltip-ink: #f7f7f2;
+}
+
+.bklit-card {
+  background: var(--aa-surface, #ffffff);
+  border: 1px solid var(--aa-border, #e4e6de);
+  border-radius: 16px;
+}
+
+.bklit-kpi-value {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.025em;
+}
+
+.bklit-kbd {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  border: 1px solid #d9ded5;
+  background: #f8f8f5;
+  color: #5d6457;
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+}

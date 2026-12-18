@@ -121,6 +121,37 @@ class PaymentController {
       };
     }
 
+    const k = cfg.consumerKey || '';
+    const s = cfg.consumerSecret || '';
+    out.creds = {
+      key_len: k.length,
+      secret_len: s.length,
+      key_has_ws: /\s/.test(k),
+      secret_has_ws: /\s/.test(s),
+      key_has_quotes: /["']/.test(k),
+      secret_has_quotes: /["']/.test(s)
+    };
+    const basic = Buffer.from(`${k}:${s}`).toString('base64');
+    const url = `${cfg.baseUrl}/oauth/v1/generate?grant_type=client_credentials`;
+
+    try {
+      const r = await axios.get(url, {
+        headers: { Authorization: `Basic ${basic}`, Accept: '*/*', 'User-Agent': 'curl/8.5.0' },
+        timeout: 15000
+      });
+      out.token_curl_ua = { status: r.status, got_access_token: !!r.data?.access_token };
+    } catch (e) {
+      out.token_curl_ua = { status: e.response?.status, body: e.response?.data, message: e.message };
+    }
+
+    try {
+      const r = await fetch(url, { headers: { Authorization: `Basic ${basic}`, 'User-Agent': 'curl/8.5.0' } });
+      const t = await r.text();
+      out.token_fetch = { status: r.status, body: t.slice(0, 200), server: r.headers.get('server') };
+    } catch (e) {
+      out.token_fetch = { error: e.message };
+    }
+
     res.json(out);
   }
 

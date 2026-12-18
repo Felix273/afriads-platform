@@ -33,6 +33,12 @@ const completePayment = async ({ payment, status, paidAt = null, metadata = {}, 
     const lockedPayment = lockedResult.rows[0];
     const wasCompleted = lockedPayment.status === 'completed';
 
+    // A completed payment is final: never let a late or forged failure overwrite it
+    if (wasCompleted && status !== 'completed') {
+      await client.query('ROLLBACK');
+      return lockedPayment;
+    }
+
     const updatedResult = await client.query(
       `UPDATE payments
        SET status = $1,
@@ -463,6 +469,42 @@ class PaymentController {
         });
 
         return res.json({ ResultCode: 0, ResultDesc: 'Accepted' });
+      }
+
+      if (resultCode === 0) {
+        if (payment.status === 'completed') {
+          return res.json({ ResultCode: 0, ResultDesc: 'Accepted' });
+        }
+
+        // Never trust the callback body alone: confirm with Safaricom using the
+        // CheckoutRequestID stored on OUR payment record, not the one in the callback.
+        const storedCheckoutId =
+          payment.metadata?.CheckoutRequestID ||
+          payment.metadata?.mpesa_response?.CheckoutRequestID;
+        let verified = false;
+
+        if (storedCheckoutId) {
+          try {
+            const queryResult = await querySTKPushStatus(storedCheckoutId);
+            verified = Number(queryResult.ResultCode) === 0;
+          } catch (verifyError) {
+            console.error('M-Pesa callback verification failed:', verifyError.message);
+          }
+        }
+
+        if (!verified) {
+          await ActivityLog.create({
+            user_id: payment.user_id,
+            action: 'mpesa_callback_unverified',
+            entity_type: 'payment',
+            entity_id: payment.id,
+            description: `M-Pesa success callback for payment ${payment.id} could not be confirmed with Safaricom; left pending`,
+            ip_address: req.ip,
+            metadata: { merchantRequestId, checkoutRequestId }
+          });
+
+          return res.json({ ResultCode: 0, ResultDesc: 'Accepted' });
+        }
       }
 
       const status = resultCode === 0 ? 'completed' : 'failed';

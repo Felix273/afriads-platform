@@ -17,7 +17,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
-import { activityAPI } from '../services/paymentService';
+import { activityAPI, payoutAPI } from '../services/paymentService';
 import { adminAPI } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -34,6 +34,7 @@ const AdminDashboard = () => {
   const [overview, setOverview] = useState(null);
   const [websites, setWebsites] = useState([]);
   const [creatives, setCreatives] = useState([]);
+  const [payouts, setPayouts] = useState([]);
   const [blockedIPs, setBlockedIPs] = useState([]);
   const [activity, setActivity] = useState([]);
   const [ipForm, setIpForm] = useState({ ip_address: '', reason: '', block_type: 'permanent', expires_at: '' });
@@ -44,12 +45,13 @@ const AdminDashboard = () => {
   const loadAdminData = async () => {
     try {
       setLoading(true);
-      const [overviewRes, websitesRes, creativesRes, blockedRes, activityRes] = await Promise.all([
+      const [overviewRes, websitesRes, creativesRes, blockedRes, activityRes, payoutsRes] = await Promise.all([
         adminAPI.getOverview(),
         adminAPI.getPendingWebsites(),
         adminAPI.getPendingCreatives(),
         adminAPI.getBlockedIPs(),
         activityAPI.getRecent({ limit: 8 }),
+        payoutAPI.getPending(),
       ]);
 
       setOverview(overviewRes.data.data);
@@ -57,6 +59,7 @@ const AdminDashboard = () => {
       setCreatives(rows(creativesRes.data.data));
       setBlockedIPs(rows(blockedRes.data.data));
       setActivity(rows(activityRes.data.activities));
+      setPayouts(rows(payoutsRes.data.payouts));
       setError('');
     } catch (err) {
       setError(err.response?.data?.message || err.response?.data?.error || 'Failed to load admin data');
@@ -92,6 +95,37 @@ const AdminDashboard = () => {
       loadAdminData();
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to update creative');
+    }
+  };
+
+  const approvePayout = async (payout) => {
+    const reference = window.prompt(
+      'Mark KES ' + moneyValue(payout.amount) + ' as paid to ' + payoutDestination(payout) + '. Send the money first, then enter the M-Pesa reference you used (optional):'
+    );
+    if (reference === null) return;
+
+    try {
+      await payoutAPI.approve(payout.id, {
+        transaction_id: reference.trim() || undefined,
+        auto_disburse: false,
+      });
+      showMessage('Payout approved');
+      loadAdminData();
+    } catch (err) {
+      setError(err.response?.data?.error || 'Failed to approve payout');
+    }
+  };
+
+  const rejectPayout = async (payout) => {
+    const reason = window.prompt('Reason for rejecting this payout (shown to the publisher):');
+    if (reason === null) return;
+
+    try {
+      await payoutAPI.reject(payout.id, { reason: reason.trim() });
+      showMessage('Payout rejected');
+      loadAdminData();
+    } catch (err) {
+      setError(err.response?.data?.error || 'Failed to reject payout');
     }
   };
 
@@ -183,6 +217,9 @@ const AdminDashboard = () => {
                 creatives={creatives}
                 onModerateWebsite={moderateWebsite}
                 onModerateCreative={moderateCreative}
+                payouts={payouts}
+                onApprovePayout={approvePayout}
+                onRejectPayout={rejectPayout}
               />
             )}
             {activeSection === 'fraud' && (
@@ -251,12 +288,13 @@ const AdOpsView = ({ metrics, overview, activity }) => (
   </div>
 );
 
-const ApprovalsView = ({ websites, creatives, onModerateWebsite, onModerateCreative }) => (
+const ApprovalsView = ({ websites, creatives, payouts, onModerateWebsite, onModerateCreative, onApprovePayout, onRejectPayout }) => (
   <div className="mt-6 grid gap-6">
-    <section className="grid gap-3 md:grid-cols-3">
+    <section className="grid gap-3 md:grid-cols-4">
       <QueueCard icon={Globe2} label="Websites waiting" value={websites.length} />
+      <QueueCard icon={CircleDollarSign} label="Payouts waiting" value={payouts.length} />
       <QueueCard icon={Sparkles} label="Creatives waiting" value={creatives.length} />
-      <QueueCard icon={Clock3} label="Total queue" value={websites.length + creatives.length} />
+      <QueueCard icon={Clock3} label="Total queue" value={websites.length + creatives.length + payouts.length} />
     </section>
 
     <section className="grid grid-cols-1 gap-6 xl:grid-cols-2">
@@ -308,6 +346,28 @@ const ApprovalsView = ({ websites, creatives, onModerateWebsite, onModerateCreat
         ))}
       </ReviewPanel>
     </section>
+
+    <ReviewPanel title="Publisher Payout Requests" emptyText="No payouts waiting for review.">
+      {payouts.map((payout) => (
+        <div key={payout.id} className="rounded-lg bg-[#f7f5ef] p-4">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <h3 className="font-semibold text-[#151713]">KES {moneyValue(payout.amount)}</h3>
+              <p className="mt-1 text-sm text-[#5f665b]">
+                {payout.email}{payout.company_name ? ' / ' + payout.company_name : ''}
+              </p>
+              <p className="mt-1 text-xs text-[#7a8175]">
+                {payout.payout_method || 'mpesa'} / {payoutDestination(payout)} / {formatDate(payout.requested_at)}
+              </p>
+            </div>
+            <ModerationActions
+              onApprove={() => onApprovePayout(payout)}
+              onReject={() => onRejectPayout(payout)}
+            />
+          </div>
+        </div>
+      ))}
+    </ReviewPanel>
   </div>
 );
 
@@ -546,5 +606,10 @@ const formatDate = (value) => {
 };
 
 const humanize = (value = '') => value.replace(/_/g, ' ');
+
+const payoutDestination = (payout) => {
+  const details = payout.account_details || {};
+  return details.mpesa_number || details.phone || 'no number given';
+};
 
 export default AdminDashboard;

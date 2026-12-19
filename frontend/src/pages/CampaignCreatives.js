@@ -130,12 +130,19 @@ const CampaignCreatives = () => {
     }
   };
 
+  const hasApprovedCreative = creatives.some((c) => c.status === 'approved' || c.status === 'active');
+
   const handleActivateCampaign = async () => {
     if (creatives.length === 0) {
       setError('Add at least one creative before activating');
       return;
     }
+    if (!hasApprovedCreative) {
+      setError('At least one ad creative must be approved by an admin before activating this campaign.');
+      return;
+    }
     try {
+      setError('');
       await campaignAPI.update(id, { status: 'active' });
       setSuccess('Campaign activated successfully.');
       loadCampaign();
@@ -164,7 +171,13 @@ const CampaignCreatives = () => {
           <h1 className="aa-display">{campaign?.name}</h1>
           <p className="mt-3 text-[21px] leading-[1.19] text-white/80">Status: {campaign?.status}</p>
           {campaign?.status === 'draft' && creatives.length > 0 && (
-            <button onClick={handleActivateCampaign} className="btn-primary mt-7">Activate campaign</button>
+            hasApprovedCreative ? (
+              <button onClick={handleActivateCampaign} className="btn-primary mt-7">Activate campaign</button>
+            ) : (
+              <span className="mt-7 inline-flex rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-white/90">
+                Waiting for admin creative approval
+              </span>
+            )
           )}
         </div>
       </header>
@@ -172,8 +185,8 @@ const CampaignCreatives = () => {
       <main className="aa-wide py-8">
         {(error || success) && (
           <div className="mb-6 grid gap-3">
-            {error && <div className="rounded-lg bg-white px-4 py-3 text-sm text-black/80">{error}</div>}
-            {success && <div className="rounded-lg bg-white px-4 py-3 text-sm text-black/80">{success}</div>}
+            {error && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-[#8f3024]">{error}</div>}
+            {success && <div className="rounded-lg border border-[#bdd5c0] bg-[#edf4ed] px-4 py-3 text-sm font-medium text-[#214a36]">{success}</div>}
           </div>
         )}
 
@@ -181,7 +194,10 @@ const CampaignCreatives = () => {
           <section className="data-card mb-6 p-6">
             <p className="section-kicker">Setup</p>
             <h2 className="mt-2 text-[28px] font-normal leading-[1.14] text-[#151713]">Add at least one creative before activation.</h2>
-            <p className="mt-3 text-sm text-black/70">Creatives in this campaign: {creatives.length}</p>
+            <p className="mt-3 text-sm text-black/70">
+              Creatives in this campaign: {creatives.length}
+              {creatives.length > 0 && !hasApprovedCreative ? ' · Pending admin review before activation' : ''}
+            </p>
           </section>
         )}
 

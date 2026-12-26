@@ -15,6 +15,10 @@ npm run dev
 
 Open http://localhost:3000. `npm test` runs the tests, `npm run typecheck` checks types, and `npm run build` makes a production build.
 
+## Deployment
+
+Cloudflare serves the site as static files, from the repository root. `wrangler.jsonc` holds the settings and builds the site itself. Every branch gets its own preview. Merging to `main` changes the live site, so do not merge until the release is ready. `npm run build`, then `npm start`, runs the same thing on your computer.
+
 ## What is here
 
 | Path | What it does |

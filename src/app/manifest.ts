@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 
+export const dynamic = "force-static";
+
 /** Lets people add AfriAds to their phone's home screen, until there is a store app. */
 export default function manifest(): MetadataRoute.Manifest {
   return {

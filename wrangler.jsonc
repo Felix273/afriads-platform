@@ -1,0 +1,8 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "afriads-platform",
+  "compatibility_date": "2026-12-01",
+  // Wrangler builds the site itself, so the deploy works whatever build command the dashboard has.
+  "build": { "command": "npm run build" },
+  "assets": { "directory": "out", "not_found_handling": "404-page" }
+}

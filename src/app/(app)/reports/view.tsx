@@ -2,6 +2,7 @@
 
 import { Download } from "lucide-react";
 import { useState } from "react";
+import { BarList } from "@/components/bar-list";
 import { NoResults, NothingInPeriod, PageHead, PeriodPicker, useResults } from "@/components/results";
 import { Notice } from "@/components/ui";
 import { formatDate } from "@/lib/dates";
@@ -17,7 +18,6 @@ export function View() {
   }
 
   const report = buildReport(summary);
-  const max = Math.max(...report.bars.map((bar) => bar.value), 0);
   const { totals, range } = summary;
 
   async function download() {
@@ -50,14 +50,7 @@ export function View() {
           <img className="on-light" src="/brand/symbol-on-light.svg" alt="" width={48} height={30} />
           <img className="on-dark" src="/brand/symbol-on-navy.svg" alt="" width={48} height={30} />
         </header>
-        <ul className="bars">
-          {report.bars.map((bar) => (
-            <li key={bar.name}>
-              <span className="bar-name">{bar.name}</span>
-              <span className="bar-track"><i className={bar.best ? "best" : ""} style={{ width: `${max ? (bar.value / max) * 100 : 0}%` }} /><strong>{money(bar.value)}</strong></span>
-            </li>
-          ))}
-        </ul>
+        <BarList bars={report.bars} />
         <dl className="report-totals">
           <div><dt>Spend</dt><dd>{money(totals.spend)}</dd></div>
           <div><dt>Clicks</dt><dd>{number(totals.clicks)}</dd></div>

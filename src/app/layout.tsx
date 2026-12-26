@@ -5,8 +5,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "AfriAds", template: "%s | AfriAds" },
-  description: "Plan, run and measure your ads in one place.",
-  robots: { index: false },
+  description: "See what your Facebook and Instagram ads cost, and what they bring in.",
+  robots: { index: false }, // Remove when the site is ready for the public.
 };
 export const viewport: Viewport = { themeColor: "#0E1F35" };
 

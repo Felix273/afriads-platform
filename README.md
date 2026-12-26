@@ -19,7 +19,7 @@ Open http://localhost:3000. `npm test` runs the tests, `npm run typecheck` check
 
 | Path | What it does |
 |---|---|
-| `src/app` | Pages: sign-up, overview, campaigns, reports, add results |
+| `src/app` | Pages: homepage, sign-up, overview, campaigns, reports, add results |
 | `src/components` | Shared interface parts, including the chart |
 | `src/lib/import.ts` | Reads Meta Ads Manager exports (.csv, .xlsx) |
 | `src/lib/metrics.ts` | All the calculations |
@@ -40,4 +40,4 @@ Open http://localhost:3000. `npm test` runs the tests, `npm run typecheck` check
 
 ## Not built yet
 
-Real accounts, the database, Meta sync, Afri AI, the admin page, the homepage, and privacy and terms pages.
+Real accounts, the database, Meta sync, Afri AI, the admin page, sign-in, and the privacy and terms pages.

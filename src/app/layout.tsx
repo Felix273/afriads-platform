@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "@fontsource-variable/figtree";
+import "@bklit/ui/styles.css";
 import "./globals.css";
 
 export const metadata: Metadata = {

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BarList } from "@/components/bar-list";
+import { CostCalculator } from "@/components/cost-calculator";
+import { HomeChart } from "@/components/home-chart";
 import { SiteHeader } from "@/components/site-header";
 import { rangeFor, summarise } from "@/lib/metrics";
 import { buildReport } from "@/lib/report";
@@ -32,24 +33,25 @@ export default function Home() {
       <a className="skip" href="#main">Skip to content</a>
       <SiteHeader />
       <main id="main">
-        <section className="hero">
-          <svg className="hero-slants" viewBox="0 0 400 420" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
-            <path fill="#19C6B7" d="M0 420 L87.5 280 H157.5 L70 420Z" />
-            <path fill="#19C6B7" d="M105 420 L255 180 H325 L175 420Z" />
-            <path fill="#C7E86B" d="M210 420 L400 116 V228 L280 420Z" />
-          </svg>
-          <div className="site-width">
+        <section className="hero site-width">
+          <div>
             <h1>Advertising, made clear.</h1>
             <p>See what your Facebook and Instagram ads cost, and what they bring in. Built for businesses in Africa.</p>
             <div className="hero-actions">
               <Link href="/sign-up" className="button main large">Create an account</Link>
               <a href="#how-it-works" className="button second large">See how it works</a>
             </div>
-            {/* Phones skip the screenshot, to keep the first screen light. */}
+          </div>
+          <CostCalculator />
+        </section>
+
+        <section className="showcase site-width">
+          <div className="showcase-panel">
+            <h2>Every campaign, on one page.</h2>
             <figure>
               <picture>
-                <source media="(max-width: 767px)" srcSet="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
-                <img src="/product/overview.webp" width={1200} height={620} alt="The AfriAds overview, with spend, clicks, cost for each click, cost for each sale and a chart of clicks by channel." />
+                <source media="(max-width: 767px)" srcSet="/product/overview-phone.webp" width={780} height={1100} />
+                <img src="/product/overview.webp" width={1360} height={800} alt="The AfriAds overview, with cost for each sale, spend, clicks, and charts of clicks by channel and cost by campaign." />
               </picture>
               <figcaption>The AfriAds overview, with sample data.</figcaption>
             </figure>
@@ -65,26 +67,25 @@ export default function Home() {
           </ol>
         </section>
 
-        <section className="site-section features">
+        <section className="site-section white">
           <div className="site-width">
-            <h2>Spend less time in tabs, and more time on what works.</h2>
             <div className="feature">
               <div className="feature-text">
-                <h3>See which ads bring customers</h3>
+                <h2>See which ads bring customers</h2>
                 <p>Compare campaigns by what each sale costs you, in shillings.</p>
               </div>
-              <div className="card">
-                <p className="card-title">{report.measure}</p>
-                <BarList bars={report.bars} />
+              <div className="feature-card">
+                <h3>{report.measure}</h3>
+                <HomeChart bars={report.bars} />
                 <p className="muted small">Sample data, last 28 days.</p>
               </div>
             </div>
             <div className="feature flip">
               <div className="feature-text">
-                <h3>Share a report anyone can read</h3>
+                <h2>Share a report anyone can read</h2>
                 <p>The title gives the result, the chart shows it, and a short note says what it means. Download it as a PDF.</p>
               </div>
-              <figure className="paper">
+              <figure className="feature-card paper">
                 <img src="/product/report.webp" width={900} height={760} loading="lazy" alt="An AfriAds PDF report with the title “Holiday sale brought in the cheapest sales”." />
                 <figcaption className="muted small">A real AfriAds PDF, with sample data.</figcaption>
               </figure>
@@ -104,9 +105,10 @@ export default function Home() {
             <h2>Know where every shilling goes.</h2>
             <Link href="/sign-up" className="button navy large">Create an account</Link>
           </div>
-          <svg viewBox="0 0 400 300" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
-            <path fill="#0E1F35" d="M60 300 L247.5 0 H327.5 L140 300Z" />
-            <path fill="#0E1F35" d="M200 300 L387.5 0 H400 V108 L280 300Z" />
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+            <path fill="#0E1F35" d="M40 300 L102.5 200 H162.5 L100 300Z" />
+            <path fill="#0E1F35" d="M135 300 L260 100 H320 L195 300Z" />
+            <path fill="#FFFFFF" d="M230 300 L400 28 V124 L290 300Z" />
           </svg>
         </section>
       </main>

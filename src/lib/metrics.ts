@@ -152,12 +152,15 @@ export type Trend = {
 const MAX_WEEKS = 12;
 const OTHER = "Other";
 
-/** Clicks over time by channel. Needs daily rows: a total for a month says nothing about its shape. */
-export function clicksTrend(rows: ResultRow[], range: Range): Trend | null {
+/** Clicks or spend over time by channel. Channels keep the same order, and so the same colour, for both.
+ * Needs daily rows: a total for a month says nothing about its shape. */
+export function channelTrend(rows: ResultRow[], range: Range, measure: "clicks" | "spend" = "clicks"): Trend | null {
   const inside = rows.filter((row) => row.end >= range.from && row.start <= range.to);
   if (inside.length === 0 || inside.some((row) => row.start !== row.end)) return null;
 
-  const days = daysBetween(range.from, range.to);
+  // Start at the first day we have. Earlier days are unknown, and drawing them as zero would be wrong.
+  const first = rows.reduce((day, row) => (row.start < day ? row.start : day), range.to);
+  const days = daysBetween(first > range.from ? first : range.from, range.to);
   if (days < 2) return null;
   const unit = days <= 31 ? "day" : "week";
   const size = unit === "day" ? 1 : 7;
@@ -178,7 +181,7 @@ export function clicksTrend(rows: ResultRow[], range: Range): Trend | null {
   for (const row of inside) {
     const index = count - 1 - Math.floor((daysBetween(row.start, range.to) - 1) / size);
     if (index < 0) continue;
-    values.get(shown.includes(row.channel) ? row.channel : OTHER)![index] += row.clicks;
+    values.get(shown.includes(row.channel) ? row.channel : OTHER)![index] += row[measure];
   }
   return { unit, points, series: labels.map((name) => ({ name, values: values.get(name)! })) };
 }

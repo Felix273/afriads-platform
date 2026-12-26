@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { change, clicksTrend, previousTotals, rangeFor, sameSalesCoverage, summarise } from "./metrics";
+import { change, channelTrend, previousTotals, rangeFor, sameSalesCoverage, summarise } from "./metrics";
 import { buildReport } from "./report";
 import { sampleRows } from "./sample";
 import type { ResultRow } from "./types";
@@ -65,11 +65,11 @@ describe("comparing periods", () => {
   });
 });
 
-describe("clicksTrend", () => {
+describe("channelTrend", () => {
   it("adds up to the summary's clicks for daily periods", () => {
     const rows = sampleRows();
     const range = rangeFor(rows, "28")!;
-    const trend = clicksTrend(rows, range)!;
+    const trend = channelTrend(rows, range)!;
     expect(trend.points).toHaveLength(28);
     const sum = trend.series.flatMap((s) => s.values).reduce((a, b) => a + b, 0);
     expect(sum).toBe(summarise(rows, [], range).totals.clicks);
@@ -77,14 +77,14 @@ describe("clicksTrend", () => {
 
   it("uses whole weeks for long periods", () => {
     const rows = sampleRows();
-    const trend = clicksTrend(rows, rangeFor(rows, "all")!)!;
+    const trend = channelTrend(rows, rangeFor(rows, "all")!)!;
     expect(trend.unit).toBe("week");
     expect(trend.points).toHaveLength(12);
     expect(trend.points.at(-1)).toEqual({ from: "2026-12-18", to: "2026-12-24" });
   });
 
   it("is not available when rows cover more than a day", () => {
-    expect(clicksTrend([row({ start: "2026-12-01", end: "2026-12-28" })], all)).toBeNull();
+    expect(channelTrend([row({ start: "2026-12-01", end: "2026-12-28" })], all)).toBeNull();
   });
 });
 
@@ -112,4 +112,10 @@ describe("buildReport", () => {
   it("copes with nothing to compare", () => {
     expect(buildReport(summarise([], [], all)).bars).toEqual([]);
   });
+});
+
+it("does not draw days before the first result as zero", () => {
+  const day = (start: string) => ({ campaign: "A", channel: "Facebook", start, end: start, spend: 10, clicks: 5, sales: null, status: null });
+  const trend = channelTrend([day("2026-12-01"), day("2026-12-02")], { from: "2026-11-05", to: "2026-12-02" });
+  expect(trend?.points.map((point) => point.to)).toEqual(["2026-12-01", "2026-12-02"]);
 });

@@ -2,7 +2,7 @@
 
 import { Download } from "lucide-react";
 import { useState } from "react";
-import { BarList } from "@/components/bar-list";
+import { CostChart } from "@/components/cost-chart";
 import { NoResults, NothingInPeriod, PageHead, PeriodPicker, useResults } from "@/components/results";
 import { Notice } from "@/components/ui";
 import { formatDate } from "@/lib/dates";
@@ -50,7 +50,7 @@ export function View() {
           <img className="on-light" src="/brand/symbol-on-light.svg" alt="" width={48} height={30} />
           <img className="on-dark" src="/brand/symbol-on-navy.svg" alt="" width={48} height={30} />
         </header>
-        <BarList bars={report.bars} />
+        <CostChart key={`${range.from} ${range.to}`} bars={report.bars} />
         <dl className="report-totals">
           <div><dt>Spend</dt><dd>{money(totals.spend)}</dd></div>
           <div><dt>Clicks</dt><dd>{number(totals.clicks)}</dd></div>

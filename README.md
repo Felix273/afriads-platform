@@ -20,7 +20,8 @@ Open http://localhost:3000. `npm test` runs the tests, `npm run typecheck` check
 | Path | What it does |
 |---|---|
 | `src/app` | Pages: homepage, sign-up, overview, campaigns, reports, add results |
-| `src/components` | Shared interface parts, including the chart |
+| `src/components` | Shared interface parts, including the charts (drawn with bklit) |
+| `DESIGN.md` | The design rules, and where they come from |
 | `src/lib/import.ts` | Reads Meta Ads Manager exports (.csv, .xlsx) |
 | `src/lib/metrics.ts` | All the calculations |
 | `src/lib/report.ts` | Report headline and explanations, written by fixed rules |

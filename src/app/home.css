@@ -13,7 +13,7 @@
 
 .site-header { position: sticky; top: 0; z-index: 5; background: var(--surface); }
 .site-header .site-width { display: flex; align-items: center; gap: 12px; min-height: 72px; }
-.site-logo { margin-right: auto; }
+.site-logo { display: flex; align-items: center; min-height: 44px; margin-right: auto; }
 .site-logo img { width: 120px; height: auto; }
 .site-header nav { display: none; gap: 36px; }
 .site-header nav a { padding: 10px 0; color: var(--text); font-size: 16px; font-weight: 500; text-decoration: none; }
@@ -119,3 +119,7 @@
   .questions h2 { max-width: 6em; }
 }
 @media (min-width: 768px) and (max-width: 1023px) { .closing > img { width: 78%; } .closing p { max-width: 14em; } }
+
+.site:has(> .lost) { min-height: 100dvh; }
+.lost { display: grid; justify-items: start; gap: 20px; padding-block: 72px 120px; }
+.lost h1 { max-width: 10em; font-size: clamp(40px, 7vw, 72px); line-height: 1.06; letter-spacing: -0.045em; }

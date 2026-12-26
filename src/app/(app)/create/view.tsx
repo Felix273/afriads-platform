@@ -47,16 +47,32 @@ export function View() {
     moved.current = true;
     setErrors({});
     saveDraft(draft);
-    setStep(next);
+    // Each step gets its own place in the history, so a phone's back button goes back one step.
+    window.history.pushState({ ...window.history.state, adStep: next }, "");
+    setDone(next === STEPS.length);
+    if (next < STEPS.length) setStep(next);
   }
+  useEffect(() => {
+    function onPop(event: PopStateEvent) {
+      const wanted = Number(event.state?.adStep ?? 0);
+      // Going forward again must not skip a step that is no longer complete.
+      const unfinished = STEPS.findIndex((_, i) => i < wanted && Object.keys(checkStep(i, draft, media, today)).length > 0);
+      const next = unfinished === -1 ? wanted : unfinished;
+      moved.current = true;
+      setErrors({});
+      setDone(next >= STEPS.length);
+      setStep(Math.min(next, STEPS.length - 1));
+    }
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [draft, media, today]);
   function submit(event: FormEvent) {
     event.preventDefault();
     const found = checkStep(step, draft, media, today);
     setErrors(found);
     const first = Object.keys(found)[0];
     if (first) form.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
-    else if (step < STEPS.length - 1) go(step + 1);
-    else { moved.current = true; setDone(true); }
+    else go(step + 1);
   }
   function restart(next: AdDraft, files: Media) {
     setDraft(next);
@@ -65,16 +81,19 @@ export function View() {
     setErrors({});
     setDone(false);
     setStep(0);
+    window.history.pushState({ ...window.history.state, adStep: 0 }, "");
   }
 
   if (done) return <Finished title={title} onRestart={() => restart(emptyDraft(today), NO_MEDIA)} />;
 
   const props = { draft, errors, set };
   const last = step === STEPS.length - 1;
+  // The example would replace what someone wrote, so it is only offered before they start.
+  const started = Boolean(draft.text || draft.headline || media.picture || media.video);
   return (
     <>
       <PageHead title="Create an ad">
-        {step === 0 && <button className="button second" type="button" onClick={() => restart(sampleDraft(today), { picture: "/photos/cupcakes.webp", video: "/photos/cupcakes.mp4" })}>Fill in an example</button>}
+        {step === 0 && !started && <button className="button second" type="button" onClick={() => restart(sampleDraft(today), { picture: "/photos/cupcakes.webp", video: "/photos/cupcakes.mp4" })}>Fill in an example</button>}
       </PageHead>
       <Notice kind="info" title="This is a preview">Try every step. Nothing is posted and no money is spent.</Notice>
       <nav aria-label="Steps">

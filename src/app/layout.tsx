@@ -5,6 +5,8 @@ import "@bklit/ui/styles.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://afriads.co.ke"),
+  openGraph: { siteName: "AfriAds", type: "website", locale: "en_KE" },
   title: { default: "AfriAds", template: "%s | AfriAds" },
   description: "See what your Facebook and Instagram ads cost, and what they bring in.",
   robots: { index: false }, // Remove when the site is ready for the public.

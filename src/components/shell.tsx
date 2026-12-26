@@ -58,11 +58,11 @@ export function Shell({ children }: { children: ReactNode }) {
         </nav>
       </aside>
       <div className="main">
-        <div className="topbar">
+        <header className="topbar">
           <span className="business">{workspace.businessName}</span>
           {workspace.source === "sample" && <span className="tag">Sample data</span>}
           <ThemeButton />
-        </div>
+        </header>
         <main id="content" className="content" tabIndex={-1}><PeriodProvider>{children}</PeriodProvider></main>
       </div>
     </div>

@@ -1,0 +1,6 @@
+# Addresses from the old site, so saved links still lead somewhere useful.
+/login /sign-up 302
+/register /sign-up 302
+/dashboard /overview 302
+/analytics /reports 302
+/campaigns/new /create 302

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { AccountLink } from "@/components/account-link";
 import { MoneyFlow } from "@/components/money-flow";
 import { SiteHeader } from "@/components/site-header";
 import { money, number, NOT_AVAILABLE } from "@/lib/format";
@@ -40,7 +40,7 @@ export default function Home() {
             <h1>Know where every shilling goes.</h1>
             <div>
               <p>AfriAds follows your ad money from what you spent to what it sold.</p>
-              <Link href="/sign-up" className="button main large">Create an account</Link>
+              <AccountLink className="button main large" />
             </div>
           </div>
           <p className="site-width hero-total"><strong>{money(summary.totals.spend)}</strong> spent on ads in 28 days</p>
@@ -110,7 +110,7 @@ export default function Home() {
           <div className="site-width">
             <h2>Your money. Your answer.</h2>
             <p>See what your last ads sold before you pay for the next ones.</p>
-            <Link href="/sign-up" className="button main large">Create an account</Link>
+            <AccountLink className="button main large" />
           </div>
           <img src="/photos/phone.webp" width={1400} height={933} loading="lazy" alt="" />
         </section>
@@ -119,7 +119,7 @@ export default function Home() {
         <div className="site-width">
           <div><img src="/brand/logo-on-navy.svg" alt="AfriAds" width={144} height={28} loading="lazy" /><p>Advertising, made clear.</p></div>
           <nav aria-label="Footer">
-            <a href="#how-it-works">How it works</a><a href="#questions">Questions</a><Link href="/sign-up">Create an account</Link>
+            <a href="#how-it-works">How it works</a><a href="#questions">Questions</a><AccountLink />
           </nav>
         </div>
       </footer>

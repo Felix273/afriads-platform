@@ -239,6 +239,7 @@ tbody tr:last-child > * { border-bottom: 0; }
 .report section p { max-width: 70ch; margin-bottom: 4px; }
 .on-dark { display: none; } [data-theme="dark"] .on-dark { display: block; } [data-theme="dark"] .on-light { display: none; }
 .report-totals { display: flex; flex-wrap: wrap; gap: 16px 56px; padding: 24px 0; border: 1px solid var(--border); border-width: 1px 0; }
+@media (max-width: 639px) { .report-totals { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } }
 .report-totals dt { color: var(--text-muted); }
 .report-totals dd { font-size: 26px; line-height: 32px; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 
@@ -263,3 +264,5 @@ dialog h2 { margin-bottom: 8px; font-size: 28px; line-height: 30px; font-weight:
 @media (pointer: coarse) { .button, input:not([type="file"]), select, .icon-button { min-height: 44px; } .icon-button { width: 44px; } }
 @media (max-width: 639px) { input:not([type="file"]), select { font-size: 16px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.broken { display: grid; justify-items: start; gap: 16px; max-width: 640px; margin: 0 auto; padding: 72px 24px; }
+@media (min-width: 768px) { .campaigns .link { padding: 6px 0; } }

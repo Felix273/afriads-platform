@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import type { AdDraft } from "./ad";
 import type { EnteredSale, ResultRow, Workspace } from "./types";
 import { sampleRows } from "./sample";
 
@@ -72,5 +73,9 @@ export const addSale = (sale: Omit<EnteredSale, "id">) =>
 
 export const removeSale = (id: string) =>
   update((w) => ({ ...w, enteredSales: w.enteredSales.filter((sale) => sale.id !== id) }));
+
+export function saveDraft(draft: AdDraft) {
+  if (get()?.draft !== draft) update((w) => ({ ...w, draft }));
+}
 
 export const deleteWorkspace = () => save(null);

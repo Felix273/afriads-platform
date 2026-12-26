@@ -23,12 +23,13 @@ Cloudflare serves the site as static files, from the repository root. `wrangler.
 
 | Path | What it does |
 |---|---|
-| `src/app` | Pages: homepage, sign-up, overview, campaigns, reports, add results |
+| `src/app` | Pages: homepage, sign-up, overview, campaigns, reports, add results, and a clickable preview of creating an ad |
 | `src/components` | Shared interface parts, including the charts (drawn with bklit) and the spend to sales drawing (our own) |
 | `DESIGN.md` | The design rules, and where they come from |
 | `src/lib/import.ts` | Reads Meta Ads Manager exports (.csv, .xlsx) |
 | `src/lib/metrics.ts` | All the calculations |
 | `src/lib/flow.ts` | Shapes for the spend to sales drawing |
+| `src/lib/ad.ts` | Rules for the Create an ad preview. Nothing is sent to any platform yet. |
 | `src/lib/report.ts` | Report headline and explanations, written by fixed rules |
 | `src/lib/pdf.tsx` | The branded PDF |
 | `src/lib/store.ts` | Preview storage. **Replace this file's functions with API calls when the backend is ready.** |
@@ -47,4 +48,4 @@ Cloudflare serves the site as static files, from the repository root. `wrangler.
 
 ## Not built yet
 
-Real accounts, the database, Meta sync, Afri AI, the admin page, sign-in, and the privacy and terms pages.
+Real accounts, the database, posting ads to Meta, TikTok and Google, Meta sync, Afri AI, the admin page, sign-in, and the privacy and terms pages.

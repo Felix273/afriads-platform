@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import { formatDate } from "@/lib/dates";
 import { rangeFor, summarise, type Summary } from "@/lib/metrics";
-import { useWorkspace } from "@/lib/store";
+import { loadSample, useWorkspace } from "@/lib/store";
 import type { Period, Workspace } from "@/lib/types";
 
 const PeriodContext = createContext<[Period, (period: Period) => void]>(["28", () => {}]);
@@ -49,11 +50,16 @@ export function PageHead({ title, children, summary }: { title: string; children
 }
 
 export function NoResults() {
+  const router = useRouter();
   return (
     <section className="card empty">
-      <h2>Add your ad results to begin</h2>
-      <p className="muted">Upload a spreadsheet from Meta Ads Manager, or look around with sample data first.</p>
-      <Link className="button main" href="/add-data">Add results</Link>
+      <h2>See what your ads bring in</h2>
+      <p className="muted">Already running ads on Facebook or Instagram? Add their results, and we will show you what each sale cost. You can also look around with made-up results first.</p>
+      <div className="page-actions">
+        <Link className="button main" href="/add-data">Add results</Link>
+        <button className="button second" type="button" onClick={() => { if (!loadSample()) router.push("/add-data"); }}>Look around first</button>
+      </div>
+      <p>No ads yet? <Link href="/create">Create an ad</Link></p>
     </section>
   );
 }

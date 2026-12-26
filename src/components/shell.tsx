@@ -1,6 +1,6 @@
 "use client";
 
-import { ChartColumn, Layers, LayoutDashboard, Moon, Sun, Upload } from "lucide-react";
+import { ChartColumn, Layers, LayoutDashboard, Moon, SquarePlus, Sun, Upload } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -9,6 +9,7 @@ import { PeriodProvider } from "./results";
 
 const LINKS = [
   { href: "/overview", label: "Overview", icon: LayoutDashboard },
+  { href: "/create", label: "Create ad", icon: SquarePlus },
   { href: "/campaigns", label: "Campaigns", icon: Layers },
   { href: "/reports", label: "Reports", icon: ChartColumn },
   { href: "/add-data", label: "Add results", icon: Upload },

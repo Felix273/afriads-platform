@@ -1,3 +1,5 @@
+import type { AdDraft } from "./ad";
+
 /** One campaign's results for one stretch of time. Daily exports have start === end. */
 export type ResultRow = {
   campaign: string;
@@ -24,4 +26,6 @@ export type Workspace = {
   fileName: string | null;
   rows: ResultRow[];
   enteredSales: EnteredSale[];
+  /** The ad being written. Pictures and videos are not kept. */
+  draft?: AdDraft;
 };

@@ -17,6 +17,11 @@ Two things differ from the guide, version 1.1. Headlines are Medium, not SemiBol
 - The public site is always light. The app has light and dark.
 - One moving thing on the homepage: the bands pour in once. Nothing moves if the person asked for less motion.
 
+## Create an ad
+- One question on each step. The preview beside it changes as people type.
+- Previews are neutral drawings, without platform logos, until each connection is live and we have permission.
+- The total cost is always in view before anyone can go on, split by platform.
+
 ## Charts
 - `money-flow.tsx` is our own drawing, because the width changes meaning on the way. Teal is always the cheapest campaign. Unknown sales end in a dotted line, never in zero. Its words are real text.
 - The other charts are drawn with [bklit](https://bklit.com) (`@bklit/ui`, a beta, so the version is pinned). They are hidden from screen readers and have no keyboard control, so each one must have its values as real text or a table beside it.

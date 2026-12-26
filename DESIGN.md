@@ -1,6 +1,12 @@
 # AfriAds design
 
-The idea is **follow the money**. One drawing carries it: bands as wide as the money on the left, and as wide as the sales on the right. It opens the homepage and it is a real part of the overview. Everything around it stays quiet.
+The website and the app have one job each. **The website** shows people, the product and clear promises. It has no figures, not even sample ones, because a new company has none of its own yet. **The app** follows the money: bands as wide as the spend on the left, and as wide as the sales on the right.
+
+## Website
+- One large photo cut at 58 degrees, with a teal slash beside it. The slash is the leg of the logo.
+- Headlines say what the customer gets, in a few words. Every claim must be true. Posting is not open yet, and the page says so.
+- Platform names are text, never logos, until we have permission.
+- No client logos, numbers or quotes until they are real.
 
 ## From the brand guide
 - Colours. Use the role names in `src/app/globals.css`. About 60% white and Cloud Grey, 25% navy, 10% teal, 5% lime. Flat, no gradients.
@@ -15,7 +21,7 @@ Two things differ from the guide, version 1.1. Headlines are Medium, not SemiBol
 ## Rules
 - Large type and empty space do the work. Separate things with a thin line before reaching for a box.
 - The public site is always light. The app has light and dark.
-- One moving thing on the homepage: the bands pour in once. Nothing moves if the person asked for less motion.
+- One moving thing on the homepage: the photo slides in once. Nothing moves if the person asked for less motion.
 
 ## Create an ad
 - One question on each step. The preview beside it changes as people type.

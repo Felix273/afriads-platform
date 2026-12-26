@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://afriads.co.ke"),
   openGraph: { siteName: "AfriAds", type: "website", locale: "en_KE" },
   title: { default: "AfriAds", template: "%s | AfriAds" },
-  description: "See what your Facebook and Instagram ads cost, and what they bring in.",
+  description: "Create your ad once, choose where it runs, and see what it brought in. All in one place.",
   robots: { index: false }, // Remove when the site is ready for the public.
 };
 export const viewport: Viewport = { themeColor: "#0E1F35" };

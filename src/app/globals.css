@@ -64,7 +64,7 @@ input[aria-invalid] { border: 2px solid var(--danger); }
 .signup { display: grid; min-height: 100dvh; background: var(--surface); }
 .signup-brand { position: relative; overflow: hidden; background: var(--navy); color: #fff; }
 .signup-words { padding: 24px; }
-.signup-line { max-width: 9em; margin-top: 32px; font-size: 40px; line-height: 42px; font-weight: 500; letter-spacing: -0.04em; }
+.signup-line { max-width: 9em; text-wrap: balance; margin-top: 32px; font-size: 40px; line-height: 42px; font-weight: 500; letter-spacing: -0.04em; }
 .signup-sub { max-width: 26em; margin-top: 12px; font-size: 17px; line-height: 27px; color: var(--mist); }
 .signup-brand > img { display: none; }
 .signup-form { width: 100%; max-width: 480px; margin: 0 auto; padding: 32px 24px; }

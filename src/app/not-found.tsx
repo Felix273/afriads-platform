@@ -9,10 +9,10 @@ export default function NotFound() {
   return (
     <div className="site">
       <SiteHeader />
-      <main className="site-width lost">
+      <main className="w lost">
         <h1>We could not find that page.</h1>
         <p>The address may be wrong, or the page may have moved.</p>
-        <Link href="/" className="button main large">Go to the homepage</Link>
+        <Link href="/" className="btn">Go to the homepage</Link>
       </main>
     </div>
   );

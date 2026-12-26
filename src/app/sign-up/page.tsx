@@ -11,8 +11,8 @@ export default function SignUp() {
         <img src="/photos/tailor.webp" alt="" />
         <div className="signup-words">
           <Link href="/"><img src="/brand/logo-on-navy.svg" alt="AfriAds" width={144} height={28} /></Link>
-          <p className="signup-line">Know where every shilling goes.</p>
-          <p className="signup-sub">See what your Facebook and Instagram ads cost, and what they bring in.</p>
+          <p className="signup-line">Get your business seen.</p>
+          <p className="signup-sub">Create your ad once, choose where it runs, and see what it brought in.</p>
         </div>
       </section>
       <section className="signup-form"><SignUpForm /></section>

@@ -1,0 +1,23 @@
+import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
+import "@fontsource-variable/figtree";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: { default: "AfriAds", template: "%s | AfriAds" },
+  description: "Plan, run and measure your ads in one place.",
+  robots: { index: false },
+};
+export const viewport: Viewport = { themeColor: "#0E1F35" };
+
+// Runs before the first paint so a dark mode user never sees a white flash.
+const THEME = `try{if(localStorage.getItem("afriads.theme")==="dark")document.documentElement.dataset.theme="dark"}catch{}`;
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: THEME }} /></head>
+      <body>{children}</body>
+    </html>
+  );
+}

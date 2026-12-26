@@ -20,13 +20,15 @@ Open http://localhost:3000. `npm test` runs the tests, `npm run typecheck` check
 | Path | What it does |
 |---|---|
 | `src/app` | Pages: homepage, sign-up, overview, campaigns, reports, add results |
-| `src/components` | Shared interface parts, including the charts (drawn with bklit) |
+| `src/components` | Shared interface parts, including the charts (drawn with bklit) and the spend to sales drawing (our own) |
 | `DESIGN.md` | The design rules, and where they come from |
 | `src/lib/import.ts` | Reads Meta Ads Manager exports (.csv, .xlsx) |
 | `src/lib/metrics.ts` | All the calculations |
+| `src/lib/flow.ts` | Shapes for the spend to sales drawing |
 | `src/lib/report.ts` | Report headline and explanations, written by fixed rules |
 | `src/lib/pdf.tsx` | The branded PDF |
 | `src/lib/store.ts` | Preview storage. **Replace this file's functions with API calls when the backend is ready.** |
+| `public/photos` | Free Pexels photos from the brand guide. Replace with our own when we can. |
 | `public/brand` | Official logo files. Do not redraw them. |
 
 ## Rules the numbers follow

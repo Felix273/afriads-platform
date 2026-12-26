@@ -2,7 +2,7 @@ import { costPerSale, money, number, NOT_AVAILABLE } from "@/lib/format";
 import type { CampaignTotals } from "@/lib/metrics";
 import { Status } from "./ui";
 
-export function CampaignTable({ campaigns, onSales }: { campaigns: CampaignTotals[]; onSales?: (campaign: string) => void }) {
+export function CampaignTable({ campaigns, best, onSales }: { campaigns: CampaignTotals[]; best?: string | null; onSales?: (campaign: string) => void }) {
   return (
     <table className="campaigns">
       <thead>
@@ -29,7 +29,7 @@ export function CampaignTable({ campaigns, onSales }: { campaigns: CampaignTotal
                 )}
               {item.salesFrom === "you" && <span className="source">Added by you</span>}
             </td>
-            <td data-label="Cost for each sale" className="num">{costPerSale(item.sales, item.costPerSale)}</td>
+            <td data-label="Cost for each sale" className="num">{item.name === best ? <mark>{costPerSale(item.sales, item.costPerSale)}</mark> : costPerSale(item.sales, item.costPerSale)}</td>
             <td data-label="Status"><Status value={item.status} /></td>
           </tr>
         ))}

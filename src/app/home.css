@@ -1,114 +1,121 @@
-/* The public site. Colours come from the brand guide, the shape and type scale from DESIGN.md. */
-.site { background: var(--bg); font-size: 17px; line-height: 27px; }
-.site-width { width: 100%; max-width: 1328px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
+/* The public site. It is always light, whatever theme the person uses in the app. See DESIGN.md. */
+.site { --edge: 20px; container-type: inline-size; background: var(--surface); color: var(--text); font-size: 17px; line-height: 27px; }
+.site-width { width: 100%; padding-left: var(--edge); padding-right: var(--edge); }
 .site [id] { scroll-margin-top: 72px; }
-.site h2 { font-size: 44px; line-height: 0.96; font-weight: 900; letter-spacing: -0.04em; text-wrap: balance; }
-.site h3 { font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.015em; }
+.site h1, .site h2 { font-weight: 500; letter-spacing: -0.04em; text-wrap: balance; }
+.site h2 { font-size: 38px; line-height: 1.07; }
+.site h3 { font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em; }
 .site figure { margin: 0; }
 .site figure img { width: 100%; height: auto; }
+.site figcaption, .hero-note { color: var(--text-muted); font-size: 14px; line-height: 20px; }
 .site-section { padding-top: 72px; padding-bottom: 72px; }
-.site-section.white { background: var(--surface); }
+.site-section.grey { background: var(--bg); }
 
-.site-header { position: sticky; top: 0; z-index: 5; background: var(--bg); }
+.site-header { position: sticky; top: 0; z-index: 5; background: var(--surface); }
 .site-header .site-width { display: flex; align-items: center; gap: 12px; min-height: 72px; }
 .site-logo { margin-right: auto; }
 .site-logo img { width: 120px; height: auto; }
-.site-header nav { display: none; }
-.site-header nav a { padding: 10px 16px; border-radius: var(--pill); color: var(--text); text-decoration: none; }
-.site-header nav a:hover { background: var(--selected); }
-.site-header .button { padding: 8px 16px; font-size: 14px; white-space: nowrap; }
+.site-header nav { display: none; gap: 36px; }
+.site-header nav a { padding: 10px 0; color: var(--text); font-size: 16px; font-weight: 500; text-decoration: none; }
+.site-header nav a:hover { text-decoration: underline; text-underline-offset: 6px; }
+.site-header .button { padding: 8px 16px; white-space: nowrap; }
+@media (max-width: 359px) { .site-logo img { width: 104px; } .site-header .button { padding: 8px 12px; font-size: 14px; } }
 
-.hero { display: grid; gap: 40px; padding-top: 32px; padding-bottom: 48px; }
-.hero > * { min-width: 0; }
-.hero h1 { font-size: clamp(44px, 15.4vw, 104px); line-height: 0.88; letter-spacing: -0.055em; }
-.hero > div > p { max-width: 27em; margin-top: 24px; color: var(--text-muted); }
-.hero-actions { display: grid; gap: 12px; margin-top: 28px; }
+.hero { padding-top: 32px; }
+.hero-text { display: grid; gap: 20px; }
+.hero h1 { font-size: min(11.2cqw, 72px); line-height: 1.04; letter-spacing: -0.045em; text-wrap: wrap; }
+.hero-text p { max-width: 24em; margin-bottom: 24px; color: var(--text-muted); font-size: 18px; line-height: 28px; }
+.hero-total { margin: 48px 0 16px; color: var(--text-muted); font-size: 16px; line-height: 24px; }
+.hero-total strong { display: block; color: var(--text); font-size: 36px; line-height: 44px; font-weight: 500; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+.hero-note { margin-top: 40px; }
 
-/* The one thing to remember: the sum the whole product answers, ready to try. */
-.calculator { display: grid; gap: 12px; align-self: center; padding: 24px; border-radius: 32px; background: var(--navy); color: #fff; }
-[data-theme="dark"] .calculator { background: var(--surface); }
-.calculator h2 { margin-bottom: 8px; font-size: 30px; line-height: 1; }
-.calculator-field { padding: 14px 20px; border-radius: 20px; background: #fff; color: #0e1f35; }
-.calculator-field:focus-within { outline: 3px solid #19c6b7; outline-offset: 2px; }
-.calculator-field label { display: block; color: #55677b; font-size: 14px; line-height: 20px; }
-.calculator-field div { display: flex; align-items: baseline; gap: 10px; }
-.calculator-field span { color: #55677b; font-weight: 600; }
-.calculator .calculator-field input { min-width: 0; min-height: 44px; padding: 0; border: 0; outline: 0; background: none; font-size: 34px; line-height: 40px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-.calculator output { display: block; padding: 16px 20px 20px; border-radius: 20px; background: #c7e86b; color: #0e1f35; }
-.calculator output span { display: block; font-size: 14px; line-height: 20px; font-weight: 500; }
-.calculator output strong { display: block; font-size: clamp(38px, 12vw, 64px); line-height: 1.05; font-weight: 900; letter-spacing: -0.045em; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-.calculator output .words { font-size: 38px; }
-.calculator > p { color: var(--mist); font-size: 15px; line-height: 22px; }
+/* The one moving thing on the page: the money arrives, then the words. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero .flow svg { animation: pour 1100ms cubic-bezier(0.2, 0, 0, 1) both; }
+  .hero .flow ul { animation: appear 400ms 650ms ease-out both; }
+  html { scroll-behavior: smooth; }
+}
+@keyframes pour { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes appear { from { opacity: 0; } }
 
-.showcase-panel { overflow: hidden; padding: 36px 20px 0; border-radius: 32px; background: var(--selected); }
-.showcase h2 { max-width: 9em; }
-.showcase picture { display: block; margin-top: 28px; overflow: hidden; border-radius: 20px 20px 0 0; }
-.showcase figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ledger { display: grid; gap: 32px; }
+.ledger > div p { max-width: 24em; margin-top: 16px; color: var(--text-muted); }
+.ledger table { font-size: 17px; }
+@media (max-width: 767px) {
+  .ledger thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ledger tbody, .ledger tr { display: block; }
+  .ledger tbody tr { padding: 20px 0; border-top: 1px solid var(--border); }
+  .ledger tbody th { display: block; padding: 0 0 8px; border: 0; font-size: 20px; line-height: 28px; }
+  .ledger tbody td { display: flex; align-items: center; justify-content: space-between; padding: 4px 0; border: 0; }
+  .ledger td::before { content: attr(data-label); color: var(--text-muted); }
+}
 
-.site-section > h2 { max-width: 13em; }
-.how { display: grid; gap: 16px; margin-top: 36px; padding: 0; list-style: none; }
-.how li { padding: 24px; border-radius: var(--radius-card); background: var(--surface); }
-.how span { display: block; margin-bottom: 40px; color: var(--link); font-size: 72px; line-height: 0.8; font-weight: 900; letter-spacing: -0.05em; }
-.how p, .feature-text p, .questions dd { margin-top: 8px; color: var(--text-muted); }
+.how { display: grid; gap: 24px; margin: 40px 0 48px; padding: 0; list-style: none; }
+.how li { padding-top: 20px; border-top: 1px solid var(--control); }
+.how span { display: inline-block; min-width: 1.5em; color: var(--link); }
+.how p { margin-top: 8px; color: var(--text-muted); }
+.screen img { border-radius: 12px; }
+.screen figcaption { margin-top: 16px; }
 
-.feature { display: grid; gap: 28px; }
-.feature + .feature { margin-top: 72px; }
-.feature > * { min-width: 0; }
-.feature-text p { max-width: 28em; margin-top: 16px; }
-.feature-card { padding: 24px; border-radius: 32px; background: var(--bg); }
-.feature-card h3 { margin-bottom: 12px; }
-.feature-card .small { margin-top: 16px; }
+.share { display: grid; gap: 40px; }
+.share > * { min-width: 0; }
+.share-photo { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 45%; }
+.share > div > p { max-width: 28em; margin: 16px 0 32px; color: var(--text-muted); }
+.share figure img { border: 1px solid var(--border); }
+.share figcaption { margin-top: 12px; }
 
 .questions { display: grid; gap: 32px; }
-.questions dl { display: grid; gap: 12px; }
-.questions dl > div { padding: 24px; border-radius: var(--radius-card); background: var(--surface); }
-.questions dt { font-size: 20px; line-height: 26px; font-weight: 700; letter-spacing: -0.01em; }
+.site-section.questions { padding-top: 0; }
+.questions dl > div { padding: 24px 0; border-top: 1px solid var(--border); }
+.questions dt { font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em; }
+.questions dd { max-width: 36em; margin-top: 8px; color: var(--text-muted); }
 
-.closing { position: relative; overflow: hidden; background: #19c6b7; color: #0e1f35; }
-.closing > .site-width { position: relative; display: grid; gap: 32px; justify-items: start; padding-top: 72px; padding-bottom: 240px; }
-.closing h2 { max-width: 7em; font-size: 60px; line-height: 0.9; }
-.closing svg { position: absolute; right: 0; bottom: 0; height: 210px; }
-.button.navy { background: #0e1f35; color: #fff; }
-.button.navy:hover { background: #fff; color: #0e1f35; }
-.closing :focus-visible { outline-color: #0e1f35; }
+.closing { position: relative; overflow: hidden; background: var(--navy); color: #fff; }
+.closing .site-width { position: relative; z-index: 1; padding-top: 72px; padding-bottom: 40px; }
+.closing h2 { max-width: 7em; font-size: 44px; }
+.closing p { max-width: 22em; margin: 16px 0 28px; color: var(--mist); }
+/* The cut edge is 58 degrees, the angle of the logo: 1 across for every 1.6 up. */
+.closing > img { width: 100%; height: 340px; object-fit: cover; object-position: 45% 50%; clip-path: polygon(0 224px, 140px 0, 100% 0, 100% 100%, 0 100%); }
+.closing .button:hover { background: #fff; color: #0e1f35; }
+.closing :focus-visible, .site-footer :focus-visible { outline-color: #19c6b7; }
 
 .site-footer { background: var(--navy); color: #fff; font-size: 15px; line-height: 22px; }
 .site-footer .site-width { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 32px; padding-top: 48px; padding-bottom: 48px; }
 .site-footer p { margin-top: 12px; color: var(--mist); }
 .site-footer nav { display: grid; }
-.site-footer nav a { padding: 8px 0; color: var(--mist); font-weight: 500; text-decoration: none; }
+.site-footer nav a { padding: 10px 0; color: var(--mist); font-weight: 500; text-decoration: none; }
 .site-footer nav a:hover { color: #fff; text-decoration: underline; }
-.site-footer :focus-visible { outline-color: #19c6b7; }
 
 @media (min-width: 768px) {
-  .site-width { padding-left: 32px; padding-right: 32px; }
-  .site [id] { scroll-margin-top: 96px; }
-  .site h2 { font-size: clamp(48px, 5.4vw, 76px); }
-  .site-section { padding-top: 120px; padding-bottom: 120px; }
-  .site-header .site-width { min-height: 88px; }
-  .site-logo img { width: 156px; }
+  .site > * { --edge: max(40px, calc((100cqw - 1200px) / 2)); }
+  .site [id] { scroll-margin-top: 88px; }
+  .site h2 { font-size: clamp(44px, 4.2cqw, 60px); }
+  .site-section { padding-top: 128px; padding-bottom: 128px; }
+  .site-header .site-width { gap: 36px; min-height: 88px; }
+  .site-logo img { width: 144px; }
   .site-header nav { display: flex; }
-  .site-header .button { padding: 10px 20px; font-size: 15px; }
-  .hero > div > p { font-size: 21px; line-height: 32px; }
-  .hero-actions { display: flex; }
-  .calculator { padding: 32px; }
-  .calculator h2 { font-size: 36px; }
-  .showcase-panel { padding: 64px 48px 0; border-radius: 40px; }
-  .showcase picture { margin-top: 48px; }
-  .how { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 56px; }
-  .how li { padding: 32px; }
-  .how span { margin-bottom: 88px; font-size: 112px; }
-  .feature-card { padding: 40px; }
-  .closing > .site-width { padding-top: 120px; padding-bottom: 120px; }
-  .closing h2 { font-size: clamp(72px, 9vw, 128px); }
-  .closing svg { height: 72%; }
+  .hero { padding-top: 56px; }
+  .hero h1 { max-width: 8.5em; font-size: clamp(60px, 6.1cqw, 92px); }
+  .hero-total { margin-top: 72px; }
+  .hero-total strong { font-size: 44px; line-height: 52px; }
+  .ledger table { font-size: 19px; line-height: 28px; }
+  .ledger :is(th, td) { padding: 22px 0 22px 20px; border: 0; border-top: 1px solid var(--border); text-align: right; white-space: nowrap; }
+  .ledger thead th { padding-top: 0; padding-bottom: 12px; border: 0; font-size: 15px; }
+  .ledger tr > :first-child { padding-left: 0; text-align: left; }
+  .how { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 56px 0 72px; }
+  .closing .site-width { padding-top: 120px; padding-bottom: 120px; }
+  .closing { min-height: 720px; }
+  .closing h2 { font-size: clamp(48px, 5cqw, 72px); }
+  .closing p { max-width: 20em; font-size: 20px; line-height: 31px; }
+  .closing > img { position: absolute; inset: 0 0 0 auto; width: 69%; height: 100%; object-position: 15% 50%; clip-path: polygon(450px 0, 100% 0, 100% 100%, 0 100%); }
 }
 @media (min-width: 1024px) {
-  .hero { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 56px; align-items: center; padding-top: 40px; padding-bottom: 72px; }
-  .hero h1 { font-size: clamp(80px, 8.8vw, 122px); }
-  .feature { grid-template-columns: 1fr 1fr; align-items: center; gap: 72px; }
-  .feature + .feature { margin-top: 120px; }
-  .feature.flip .feature-text { order: 2; }
-  .questions { grid-template-columns: 1fr 1.4fr; gap: 72px; align-items: start; }
+  .hero-text { grid-template-columns: minmax(0, 1fr) 400px; align-items: end; }
+  .hero-text p { font-size: 20px; line-height: 31px; }
+  .ledger { grid-template-columns: 4fr 8fr; gap: 48px; }
+  .ledger h2 { font-size: 44px; }
+  .share { grid-template-columns: 6fr 5fr; gap: 72px; align-items: center; }
+  .questions { grid-template-columns: 5fr 7fr; gap: 48px; align-items: start; }
+  .questions h2 { max-width: 6em; }
 }
-@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+@media (min-width: 768px) and (max-width: 1023px) { .closing > img { width: 78%; } .closing p { max-width: 14em; } }

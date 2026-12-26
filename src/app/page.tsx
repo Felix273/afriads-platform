@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { AccountLink } from "@/components/account-link";
+import { AccountLink, LogInLink } from "@/components/account-link";
 import { SiteHeader } from "@/components/site-header";
 import "./home.css";
 
@@ -53,7 +52,7 @@ export default function Home() {
       <footer>
         <div className="w">
           <div><img src="/brand/logo-on-navy.svg" alt="AfriAds" width={144} height={28} />Advertising, made clear.</div>
-          <nav aria-label="Footer"><a href="#create">What we do</a><a href="#reach">Where ads run</a><a href="#for">Who it is for</a><Link href="/sign-up">Create an account</Link></nav>
+          <nav aria-label="Footer"><a href="#create">What we do</a><a href="#reach">Where ads run</a><a href="#for">Who it is for</a><LogInLink /></nav>
         </div>
       </footer>
     </div>

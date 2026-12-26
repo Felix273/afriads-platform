@@ -23,7 +23,7 @@ Cloudflare serves the site as static files, from the repository root. `wrangler.
 
 | Path | What it does |
 |---|---|
-| `src/app` | Pages: homepage, sign-up, overview, campaigns, reports, add results, and a clickable preview of creating an ad |
+| `src/app` | Pages: homepage, sign-up, log-in and password screens, overview, campaigns, reports, add results, and a clickable preview of creating an ad |
 | `src/components` | Shared interface parts, including the charts (drawn with bklit) and the spend to sales drawing (our own) |
 | `DESIGN.md` | The design rules, and where they come from |
 | `src/lib/import.ts` | Reads Meta Ads Manager exports (.csv, .xlsx) |

@@ -68,6 +68,13 @@ input[aria-invalid] { border: 2px solid var(--danger); }
 .signup-sub { max-width: 26em; margin-top: 12px; font-size: 17px; line-height: 27px; color: var(--mist); }
 .signup-brand > img { display: none; }
 .signup-form { width: 100%; max-width: 480px; margin: 0 auto; padding: 32px 24px; }
+.signup-form [tabindex="-1"] { outline: none; }
+.signup-other { padding-top: 16px; border-top: 1px solid var(--border); color: var(--text-muted); }
+.address { overflow-wrap: anywhere; }
+.password { position: relative; }
+.password input { padding-right: 76px !important; }
+.password .link { position: absolute; inset: 2px 2px 2px auto; min-width: 68px; }
+@media (max-width: 1023px) { .signup { grid-template-rows: auto 1fr; } .signup.brief :is(.signup-line, .signup-sub) { display: none; } }
 @media (min-width: 1024px) {
   .signup { grid-template-columns: 1fr 1fr; }
   .signup-words { position: relative; padding: 48px; }

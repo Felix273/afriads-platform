@@ -45,7 +45,9 @@
   .spot { position: absolute; z-index: 3; left: calc(var(--x) + var(--w)*var(--px) - 24px); top: calc(var(--y) + var(--w)*1.1071*var(--py) - 24px); width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; background: radial-gradient(circle,#fff 7px,rgb(14 31 53/.45) 8px 17px,#fff 17.5px 18.5px,transparent 19.5px) }
   .spot::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; border: 2px solid #fff; opacity: 0 }
   .spot:hover,.spot[aria-expanded=true] { background: radial-gradient(circle,var(--teal) 8px,rgb(14 31 53/.6) 9px 17px,var(--teal) 17.5px 19px,transparent 20px) }
-  .card { padding: 20px; border: 1px solid #3a516c; border-radius: 12px; background: rgb(14 31 53/.94); font-size: 16px; line-height: 1.45; scroll-margin: 90px 0 24px }
+  .notes { display: contents }
+  /* A note floats beside its dot. --dx and --dy move it from the middle of the dot. */
+  .card { position: absolute; z-index: 4; left: calc(var(--x) + var(--w)*var(--px) + var(--dx)); top: calc(var(--y) + var(--w)*1.1071*var(--py) + var(--dy)); width: var(--cw); padding: 18px 20px; border: 1px solid rgb(255 255 255/.28); border-radius: 12px; background: rgb(14 31 53/.86); backdrop-filter: blur(14px); font-size: 16px; line-height: 1.45 }
   .card h2 { font-size: 20px; line-height: 1.25; font-weight: 600; letter-spacing: -.015em }
   .card p { margin-top: 6px; color: var(--line) }
   .card a { display: inline-block; margin-top: 8px; padding: 4px 0; color: var(--teal); text-underline-offset: 4px }
@@ -150,11 +152,13 @@
    .hero { --h: clamp(620px,calc(100svh - 76px),1100px); --w: max(100vw,calc(var(--h)*1.5)); --x: calc(50% - var(--w)*.5); --y: calc(var(--h)*.58 - var(--w)*.71); height: var(--h) }
    .hero h1 { left: 0; right: 0; text-align: center; top: calc(var(--h)*.58); transform: translateY(-97%); font-size: 23vw }
    .shade { height: 48%; background: radial-gradient(46vw 62% at 12% 72%,rgb(14 31 53/.8) 30%,transparent),linear-gradient(transparent,rgb(14 31 53/.72) 45%,rgb(14 31 53/.94)) }
-   .s1 { --px: .487; --py: .685 } .s2 { --px: .6; --py: .73 } .s3 { --px: .879; --py: .67 }
+   .s1 { --px: .487; --py: .685 } .s2 { --px: .72; --py: .765 } .s3 { --px: .879; --py: .67 }
+   .card { --cw: 260px; --dx: 36px; --dy: -34px }
+   .card.s2 { translate: 0 -100%; --dy: 52px }
+   .card.s3 { --dx: calc(-36px - var(--cw)); --dy: -44px }
    .words { position: absolute; left: max(var(--e),calc(50% - 720px)); bottom: 40px }
    .words p { font-size: 20px }
    .words .note { max-width: none }
-   .card { position: absolute; z-index: 4; width: 280px; right: max(var(--e),calc(50% - 720px)); bottom: 40px }
    .spot.first { background: radial-gradient(circle,var(--teal) 8px,rgb(14 31 53/.6) 9px 17px,var(--teal) 17.5px 19px,transparent 20px) }
    .make { grid-template-columns: 5fr 7fr; align-items: center; gap: 6vw }
    .form { position: absolute; left: -64px; bottom: -48px; width: 380px; margin: 0 }
@@ -181,20 +185,22 @@
   .end h2 { max-width: 6.5em }
    .end .pic { position: absolute; inset: 0 0 0 auto; width: 56vw; height: 100%; max-height: none; clip-path: polygon(425px 0,100% 0,100% 100%,0 100%) }
   }
-  @media(min-width:900px) and (max-width:1199px) { .card { width: 250px; padding: 16px }
+  @media(min-width:900px) and (max-width:1199px) { .card { --cw: 224px; padding: 14px 16px }
   .card h2 { font-size: 18px }
-  .s3 { --py: .645 }
+  .s1 { --px: .47 } .s2 { --px: .77 } .s3 { --py: .645 }
+  .card.s2 { --dx: calc(-36px - var(--cw)) }
+  .card.s3 { --dy: -76px }
   .words p { max-width: 16em }
   .words .note { max-width: 19em } }
   @media(max-width:899px) { .hero { --w: max(150vw,860px); --x: max(100% - var(--w),50% - var(--w)*.69); --y: calc(var(--w)*-.27); padding-top: calc(var(--y) + var(--w)*.93) }
   .hero h1 { left: calc(var(--e) - .05em); top: calc(var(--y) + var(--w)*.707); transform: translateY(-100%); font-size: min(37vw,225px) }
   .hero h1 span { display: block }
   .shade { height: calc(100% - var(--y) - var(--w)*.76); background: linear-gradient(transparent,var(--navy) calc(var(--w)*.2)) }
-  .s1 { --px: .585; --py: .7 } .s2 { --px: .64; --py: .785 } .s3 { --px: .814; --py: .755 }
+  .s1 { --px: .54; --py: .765 } .s2 { --px: .67; --py: .77 } .s3 { --px: .814; --py: .76 }
+  /* On a phone the note sits above its dot and stays inside the screen. */
+  .card { --cw: min(300px,100% - 2*var(--e)); --dy: -32px; left: clamp(var(--e),var(--x) + var(--w)*var(--px) - var(--cw)/2,100% - var(--e) - var(--cw)); translate: 0 -100% }
   .words { position: relative; padding: 0 var(--e) 40px }
   .words .btn { width: 100%; justify-content: center }
-  .cards { position: relative; z-index: 3; padding: 0 var(--e) }
-  .card { margin-bottom: 24px }
   .card.first { display: none } }
   @media(min-width:1280px) { .ads { overflow: visible; max-width: 1600px; margin-inline: auto; gap: 28px }
   .ads>li { flex: 1 1 0 } }
@@ -202,6 +208,7 @@
   .waves svg:nth-child(2) { animation-duration: 15s; animation-direction: reverse }
   .waves svg:nth-child(3) { animation-duration: 20s } }
   @media(prefers-reduced-motion:no-preference) { .spot::before { animation: ring 2.6s ease-out 3 }
+  .card { animation: open .22s ease-out }
   @media(min-width:900px) { .hero h1 { animation: rise 1.1s cubic-bezier(.2,0,0,1) both } } }
 
   .lost { display: grid; justify-items: start; gap: 20px; padding-block: 72px 120px; }
@@ -209,5 +216,6 @@
 }
 @keyframes drift { to { transform: translateX(-50%); } }
 @keyframes rise { from { transform: translateY(-55%); } }
+@keyframes open { from { opacity: 0; scale: .96; } }
 @keyframes ring { from { transform: scale(.8); opacity: .8; } to { transform: scale(1.5); opacity: 0; } }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }

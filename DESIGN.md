@@ -3,7 +3,7 @@
 The website and the app have one job each. **The website** shows people, the product and clear promises. It has no figures, not even sample ones, because a new company has none of its own yet. **The app** follows the money: bands as wide as the spend on the left, and as wide as the sales on the right.
 
 ## Website
-- The homepage opens on Nairobi, with the words "Get seen." standing behind the nearer towers. `nairobi-front.webp` is the same photo with everything behind the words cut away, so replace both together. Three dots open short notes. Further down, photos are cut at 58 degrees, the angle of the logo.
+- The homepage opens on Nairobi, with the words "Get seen." standing behind the nearer towers. `nairobi-front.webp` is the same photo with everything behind the words cut away, so replace both together. Three dots open short notes that float beside them, and an open note never covers another dot. Further down, photos are cut at 58 degrees, the angle of the logo.
 - Headlines say what the customer gets, in a few words. Every claim must be true. Posting is not open yet, and the page says so.
 - Platform names are text, never logos, until we have permission.
 - No client logos, numbers or quotes until they are real.

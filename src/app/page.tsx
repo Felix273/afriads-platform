@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AccountLink } from "@/components/account-link";
+import { CityNotes } from "@/components/city-notes";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import "./home.css";
@@ -10,12 +11,21 @@ export const metadata: Metadata = { title: { absolute: "AfriAds | Get your busin
 export default function Home() {
   return (
     <div className="site">
-      <link rel="preload" as="image" href="/photos/tailor.webp" fetchPriority="high" />
+      <link rel="preload" as="image" href="/photos/nairobi.webp" fetchPriority="high" />
+      <link rel="preload" as="image" href="/photos/nairobi-front.webp" />
       <a className="skip" href="#main">Skip to content</a>
       <SiteHeader />
       <main id="main">
-        <section className="hero dark"><div className="slash"></div><div className="pic" role="img" aria-label="A tailor smiling at a sewing machine in a workshop"></div>
-        <div className="w txt"><h1>Get your business seen.</h1><p className="lead">Create your ad once, choose where it runs, and see what it brought in. All in one place.</p><div className="acts"><AccountLink className="btn" /><a className="btn line" href="#create">See what we do</a></div><p className="note">Posting ads opens soon. You can try it today as a preview.</p></div></section>
+        {/* Back to front: the city, a tint, the words, the nearer towers, a shade under the text. Both pictures are the same photo. */}
+        <section className="hero">
+          <img className="layer back" src="/photos/nairobi.webp" alt="Nairobi from above in warm evening light" width={1400} height={1550} />
+          <div className="tint"></div>
+          <h1><span>Get </span><span>seen.</span></h1>
+          <img className="layer front" src="/photos/nairobi-front.webp" alt="" width={1400} height={1550} />
+          <div className="shade"></div>
+          <CityNotes />
+          <div className="words"><p>Create your ad once, choose where it runs, and see what it brought in.</p><AccountLink className="btn" /><p className="note">Posting ads opens soon. You can try it today as a preview.</p></div>
+        </section>
 
         <section className="say w"><p>You know your business better than anyone. <span>You should not need a different account, a different screen and a different report for every place you advertise.</span></p></section>
 
@@ -48,7 +58,7 @@ export default function Home() {
         <li><h3>Your budget stays yours</h3><p>You pay each platform directly. Your ad money does not pass through us.</p></li>
         <li><h3>Plain words, honest answers</h3><p>If we do not know something, we say so. We never guess.</p></li></ul></section>
 
-        <section className="end dark"><div className="pic" role="img" aria-label="A city centre seen from above"></div><div className="w txt"><h2>Your customers are out there.</h2><p className="lead">Let us help them find you.</p><AccountLink className="btn" /></div></section>
+        <section className="end dark"><div className="pic" role="img" aria-label="A person leaning on a railing, looking at their phone"></div><div className="w txt"><h2>Your customers are out there.</h2><p className="lead">Let us help them find you.</p><AccountLink className="btn" /></div></section>
       </main>
       <SiteFooter />
     </div>

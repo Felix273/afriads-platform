@@ -9,7 +9,7 @@ The website and the app have one job each. **The website** shows people, the pro
 - No client logos, numbers or quotes until they are real.
 
 ## From the brand guide
-- Colours. Use the role names in `src/app/globals.css`. About 60% white and Cloud Grey, 25% navy, 10% teal, 5% lime. Flat, no gradients.
+- Colours. Use the role names in `src/app/globals.css`. About 60% white and Cloud Grey, 25% navy, 10% teal, 5% lime. Flat, no gradients, except the teal glow in the website footer.
 - Teal with navy text for the main button. Lime once in each view: the cheapest sale.
 - 8px corners on buttons, 12px on cards, square photos. Photo edges are cut at 58 degrees, the angle of the logo.
 - Photos show real people at work. Use them unfiltered, and never suggest the people in them endorse AfriAds.

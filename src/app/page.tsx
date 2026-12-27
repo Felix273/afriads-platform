@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { AccountLink, LogInLink } from "@/components/account-link";
+import { AccountLink } from "@/components/account-link";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import "./home.css";
 
@@ -42,19 +43,14 @@ export default function Home() {
         <li><img src="/photos/office.webp" alt="" loading="lazy" style={{ objectPosition: "75% 50%" }} /><h3>Professional services</h3><p>Be found when someone needs what you do.</p></li>
         <li><img src="/photos/team.webp" alt="" loading="lazy" style={{ objectPosition: "60% 22%" }} /><h3>Marketing teams</h3><p>Plan together, and share a report anyone can read.</p></li></ul></div></section>
 
-        <section className="vow w"><h2>What you can count on</h2><ul>
+        <section className="vow w" id="promise"><h2>What you can count on</h2><ul>
         <li><h3>Nothing runs until you say so</h3><p>You see the ad and the full cost before you approve it.</p></li>
         <li><h3>Your budget stays yours</h3><p>You pay each platform directly. Your ad money does not pass through us.</p></li>
         <li><h3>Plain words, honest answers</h3><p>If we do not know something, we say so. We never guess.</p></li></ul></section>
 
         <section className="end dark"><div className="pic" role="img" aria-label="A city centre seen from above"></div><div className="w txt"><h2>Your customers are out there.</h2><p className="lead">Let us help them find you.</p><AccountLink className="btn" /></div></section>
       </main>
-      <footer>
-        <div className="w">
-          <div><img src="/brand/logo-on-navy.svg" alt="AfriAds" width={144} height={28} />Advertising, made clear.</div>
-          <nav aria-label="Footer"><a href="#create">What we do</a><a href="#reach">Where ads run</a><a href="#for">Who it is for</a><LogInLink /></nav>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

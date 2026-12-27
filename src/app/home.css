@@ -101,12 +101,17 @@
   .end .lead { margin: 24px 0 32px }
   .end .pic { height: 90vw; max-height: 560px; background: url(/photos/city.webp) 50% 50%/cover; clip-path: polygon(0 144px,90px 0,100% 0,100% 100%,0 100%) }
 
-  /* The one place with a gradient. Text stays on the navy and deep teal parts; bright teal is only below it. */
+  /* The one place with a gradient. Text stays on the navy and deep teal parts; the bright waves are only below it. */
   footer { position: relative; isolation: isolate; overflow: clip; border-top: 1px solid #2a3f59; color: var(--mist); font-size: 17px;
-    background: radial-gradient(60% 90px at 0 100%,var(--teal),transparent), radial-gradient(60% 90px at 100% 100%,var(--teal),transparent),
-      radial-gradient(75% 520px at 0 100%,var(--deep) 12%,transparent), radial-gradient(75% 460px at 100% 100%,var(--deep) 12%,transparent), linear-gradient(transparent calc(100% - 300px),var(--deep)), var(--navy) }
+    background: radial-gradient(75% 520px at 0 100%,var(--deep) 12%,transparent), radial-gradient(75% 460px at 100% 100%,var(--deep) 12%,transparent), linear-gradient(transparent calc(100% - 300px),var(--deep)), var(--navy) }
   footer a { color: inherit; font-weight: 400; text-decoration: none }
   footer a:hover { color: #fff; text-decoration: underline; text-underline-offset: 6px }
+  .waves { position: absolute; inset: 0; z-index: -1; overflow: hidden }
+  .waves svg { position: absolute; left: 0; bottom: 0; width: max(200%,1800px); height: 210px; fill: var(--teal); opacity: .3; will-change: transform }
+  .waves svg:nth-child(1) { height: 560px; fill: var(--deep); opacity: .38 }
+  .waves svg:nth-child(2) { height: 156px; left: -300px }
+  .waves svg:nth-child(3) { height: 128px; left: -120px; opacity: .5 }
+  .waves svg:nth-child(4) { height: 96px; left: -460px; opacity: 1 }
   .talk { position: relative; display: grid; justify-items: center; gap: 24px; padding-block: clamp(80px,8vw,120px) 64px; text-align: center }
   .talk h2 { color: #fff; font-size: clamp(44px,5vw,72px) }
   .talk p { text-wrap: balance; font-size: clamp(18px,1.6vw,22px); line-height: 1.5; color: #fff }
@@ -122,7 +127,7 @@
   footer nav div { display: grid; align-content: start; justify-items: start }
   footer nav h3 { margin-bottom: 8px; color: #fff; font-size: 17px }
   footer nav a { padding: 8px 0; font-size: 17px; color: #d8e0e7 }
-  .base { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 24px; padding-bottom: 100px; color: #fff }
+  .base { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 24px; padding-bottom: 168px; color: #fff }
   .base::before { margin-bottom: 16px }
   .base p:nth-of-type(2) { grid-area: 3/1/auto/-1 }
   .base a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600 }
@@ -166,11 +171,17 @@
   @media(min-width:900px) and (max-width:1199px) { .hero .pic { background-position: 12% 32% } }
   @media(min-width:1280px) { .ads { overflow: visible; max-width: 1600px; margin-inline: auto; gap: 28px }
   .ads>li { flex: 1 1 0 } }
+  .waves svg:nth-child(n+2) { width: calc(max(200%,1800px) + 920px) }
+  @media(prefers-reduced-motion:no-preference) { .waves svg { animation: drift 26s linear infinite }
+  .waves svg:nth-child(2) { animation-duration: 30s; animation-direction: reverse }
+  .waves svg:nth-child(3) { animation-duration: 22s }
+  .waves svg:nth-child(4) { animation-duration: 34s; animation-direction: reverse } }
   @media(prefers-reduced-motion:no-preference) { @media(min-width:900px) { .hero .pic { animation: in .9s cubic-bezier(.2,0,0,1) both }
   .slash { animation: in .7s cubic-bezier(.2,0,0,1) both } } }
 
   .lost { display: grid; justify-items: start; gap: 20px; padding-block: 72px 120px; }
   .lost h1 { max-width: 10em; font-size: clamp(40px, 7vw, 72px); }
 }
+@keyframes drift { to { transform: translateX(-50%); } }
 @keyframes in { from { transform: translateX(60%); } }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }

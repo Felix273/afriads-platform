@@ -38,6 +38,12 @@ Two things differ from the guide, version 1.1. Headlines are Medium, not SemiBol
 - A best day of the week is only named from two weeks up, and never from sales people typed in.
 - The PDF looks like the screen. `street-image.ts` draws its picture, so change it together with `street.tsx`.
 
+## Campaigns
+- The top names the one thing worth doing now: add missing sales, or do more of the cheapest ad.
+- Each ad is a small billboard, lit by its own sales over time. Ads are compared by the figures below, not by the light.
+- An ad without recorded sales stays dark, says "Unknown", and has the button to add them on its face.
+- Sales typed in are one total, so they light the whole picture and never show a best day.
+
 ## Create an ad
 - One question on each step. The preview beside it changes as people type.
 - Previews are neutral drawings, without platform logos, until each connection is live and we have permission.

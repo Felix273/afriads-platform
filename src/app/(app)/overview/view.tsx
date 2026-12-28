@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 import { barDates, Billboard, Scene, type Measure } from "@/components/billboard";
 import { PictureButton } from "@/components/picture-button";
 import { artFor, Poster, Thumb, type Art } from "@/components/poster";
-import { NothingInPeriod, PageHead, PeriodPicker, useResults } from "@/components/results";
+import { NothingInPeriod, PageHead, PeriodPicker, useChosenAd, useResults } from "@/components/results";
 import { SaleRoad } from "@/components/sale-road";
 import { Change } from "@/components/ui";
 import { formatDate } from "@/lib/dates";
@@ -31,7 +31,7 @@ export function View() {
 }
 
 function Results({ workspace, summary }: { workspace: Workspace; summary: Summary }) {
-  const [chosen, setChosen] = useState<string | null>(null);
+  const [chosen, setChosen] = useChosenAd();
   const [wanted, setMeasure] = useState<Measure | null>(null);
   const { campaigns, range, leftOut } = summary;
   // A campaign can be missing from a shorter period. Then the page goes back to all of them.

@@ -43,6 +43,8 @@ input, select, button { font: inherit; color: inherit; }
 .button:disabled { background: var(--border); color: var(--text-muted); cursor: not-allowed; }
 .link { padding: 0; border: 0; background: none; color: var(--link); font-weight: 600; cursor: pointer; }
 .link:hover { text-decoration: underline; }
+.picture-button { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 28px; color: var(--link); font-weight: 600; cursor: pointer; }
+.picture-button:hover { text-decoration: underline; } .picture-button:focus-within { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 4px; }
 .icon-button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; cursor: pointer; }
 .icon-button:hover { background: var(--selected); }
 .field { display: grid; gap: 6px; align-content: start; min-width: 0; }
@@ -147,25 +149,7 @@ tbody th { font-weight: 600; overflow-wrap: anywhere; }
 tbody tr:last-child > * { border-bottom: 0; }
 .num { text-align: right; }
 .source { display: block; font-size: 12px; line-height: 16px; color: var(--text-muted); }
-.campaigns tr > * { height: 64px; } .campaigns thead tr > * { height: 40px; }
-@media (min-width: 900px) { .campaigns tr > :first-child { padding-left: 24px; } .campaigns tr > :last-child { padding-right: 24px; } }
-@media (max-width: 899px) {
-  .campaigns thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .campaigns, .campaigns tbody, .campaigns tr, .campaigns th, .campaigns td { display: block; }
-  .campaigns tbody tr { padding: 20px 24px; border-bottom: 1px solid var(--border); }
-  .campaigns tbody tr:last-child { border-bottom: 0; }
-  .campaigns tbody tr > * { height: auto; padding: 4px 0; border: 0; }
-  .campaigns tbody th { font-size: 18px; line-height: 26px; font-weight: 600; }
-  .campaigns td { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
-  .campaigns td::before { content: attr(data-label); color: var(--text-muted); }
-  .campaigns td .source { flex-basis: 100%; }
-  .campaigns .link { min-height: 44px; min-width: 44px; margin: -12px 0; text-align: right; }
-}
-.find { position: relative; max-width: 360px; }
-.find svg { position: absolute; left: 18px; top: 16px; color: var(--text-muted); }
-.find input { padding-left: 44px !important; border-radius: var(--radius-control) !important; }
 
-/* Tables */
 .table-view { margin-top: 12px; }
 .table-view summary { width: fit-content; color: var(--link); font-weight: 600; cursor: pointer; }
 .scroll { max-height: 280px; overflow: auto; margin-top: 8px; }
@@ -183,6 +167,7 @@ tbody tr:last-child > * { border-bottom: 0; }
 .found dt { color: var(--text-muted); } .found dd { font-weight: 600; text-align: right; }
 dialog { width: min(480px, calc(100vw - 32px)); padding: 32px; border: 0; border-radius: var(--radius-card); background: var(--surface); color: var(--text); }
 dialog::backdrop { background: rgb(14 31 53 / 0.7); }
+.sales-result { margin-bottom: 16px; padding: 14px 16px; border-radius: var(--radius-control); background: var(--selected); }
 dialog h2 { margin-bottom: 8px; font-size: 28px; line-height: 30px; font-weight: 500; letter-spacing: -0.03em; overflow-wrap: anywhere; }
 .sales-form { display: grid; gap: 16px; margin: 16px 0; }
 .entries { padding: 0; margin-bottom: 16px; list-style: none; max-height: 200px; overflow: auto; }
@@ -192,4 +177,3 @@ dialog h2 { margin-bottom: 8px; font-size: 28px; line-height: 30px; font-weight:
 @media (max-width: 639px) { input:not([type="file"]), select { font-size: 16px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .broken { display: grid; justify-items: start; gap: 16px; max-width: 640px; margin: 0 auto; padding: 72px 24px; }
-@media (min-width: 768px) { .campaigns .link { padding: 6px 0; } }

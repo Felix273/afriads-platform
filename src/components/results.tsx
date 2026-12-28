@@ -9,12 +9,17 @@ import { loadSample, useWorkspace } from "@/lib/store";
 import type { Period, Workspace } from "@/lib/types";
 
 const PeriodContext = createContext<[Period, (period: Period) => void]>(["28", () => {}]);
+const ChosenContext = createContext<[string | null, (name: string | null) => void]>([null, () => {}]);
 
-/** Lives in the shell, so the period stays the same from page to page. */
+/** Lives in the shell, so the period and the open ad stay the same from page to page. */
 export function PeriodProvider({ children }: { children: ReactNode }) {
   const state = useState<Period>("28");
-  return <PeriodContext value={state}>{children}</PeriodContext>;
+  const chosen = useState<string | null>(null);
+  return <PeriodContext value={state}><ChosenContext value={chosen}>{children}</ChosenContext></PeriodContext>;
 }
+
+/** The ad that is open on the Overview, or null for all of them. */
+export const useChosenAd = () => useContext(ChosenContext);
 
 export function useResults(): { workspace: Workspace; summary: Summary | null } {
   const workspace = useWorkspace()!; // The shell only renders pages once a workspace exists.

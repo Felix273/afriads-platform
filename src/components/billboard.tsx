@@ -12,6 +12,16 @@ export const barDates = (bar: Range) => (bar.from === bar.to ? formatDate(bar.fr
 const words = (bar: Bar, measure: Measure) =>
   measure === "spend" ? money(bar.spend) : bar[measure] === null ? NOT_AVAILABLE : plural(bar[measure]!, measure === "sales" ? "sale" : "click");
 
+/** A little room above the highest strip keeps its edge in view. */
+const litShare = (value: number, top: number) => (top > 0 ? value / (top * 1.06) : 0);
+
+/** The lit part of a picture, as steps that follow the values. */
+export function litShape(values: number[]) {
+  const top = Math.max(...values);
+  const steps = values.flatMap((value, i) => [i, i + 1].map((x) => `${(x / values.length) * 100}% ${(1 - litShare(value, top)) * 100}%`));
+  return `polygon(${steps.join(",")},100% 100%,0 100%)`;
+}
+
 /** The city behind and in front of the billboard. Both pictures are the same photo, so they share their size and place. */
 export function Scene({ children }: { children: ReactNode }) {
   return (
@@ -38,12 +48,11 @@ export function Billboard({ arts, time, measure }: { arts: Art[]; time: Timeline
   const { bars, unit } = time;
   const count = bars.length;
   const values = bars.map((bar) => bar[measure] ?? 0);
+  const outline = litShape(values);
   const top = Math.max(...values);
   const highest = values.indexOf(top);
   const now = picked ?? highest;
-  // A little room above the highest strip keeps its edge in view.
-  const share = (index: number) => (top > 0 ? values[index] / (top * 1.06) : 0);
-  const outline = values.flatMap((_, i) => [i, i + 1].map((x) => `${(x / count) * 100}% ${(1 - share(i)) * 100}%`));
+  const share = (index: number) => litShare(values[index], top);
   const best = picked === null && measure !== "spend" && top > 0 && values.lastIndexOf(top) === highest;
   const middle = ((now + 0.5) / count) * 100;
 
@@ -67,7 +76,7 @@ export function Billboard({ arts, time, measure }: { arts: Art[]; time: Timeline
         onPointerMove={point} onPointerDown={point} onPointerLeave={(event) => { if (event.pointerType === "mouse") setPicked(null); }} onKeyDown={key}
       >
         <Poster arts={arts} className="dim" />
-        <Poster arts={arts} className="lit" key={count} style={{ clipPath: `polygon(${outline.join(",")},100% 100%,0 100%)` }} />
+        <Poster arts={arts} className="lit" key={count} style={{ clipPath: outline }} />
         {bars.map((bar, i) => <i key={`${bar.from} ${count}`} className={i === now ? "strip on" : "strip"} style={{ "--k": i, "--v": `${share(i) * 100}%` } as CSSProperties} />)}
         <p className="reading" aria-hidden="true" style={{ left: `${middle}%`, top: `${(1 - share(now)) * 100}%`, "--shift": `${-middle}%` } as CSSProperties}>
           {words(bars[now], measure)}<small>{best && `Best ${unit === "4 weeks" ? "stretch" : unit}, `}{barDates(bars[now])}</small>

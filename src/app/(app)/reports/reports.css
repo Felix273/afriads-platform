@@ -1,31 +1,4 @@
-/* Reports. One billboard for each ad: see DESIGN.md. */
-.street { padding: 0; overflow: hidden; container-type: inline-size; }
-.street-scene { position: relative; isolation: isolate; overflow: hidden; padding: 24px 16px 36cqw; background: #0e1f35; color: #fff; --w: 190cqw; --tip: 24cqw; }
-.street-scene > img { position: absolute; z-index: -3; left: calc(50% - var(--w) / 2); bottom: calc(var(--tip) - var(--w) * 0.427); width: var(--w); height: auto; max-width: none; -webkit-mask-image: linear-gradient(transparent, #000 22%); mask-image: linear-gradient(transparent, #000 22%); }
-.street-scene > .near { z-index: 2; pointer-events: none; filter: brightness(0.74); -webkit-mask-image: none; mask-image: none; }
-.street-dusk { position: absolute; inset: 0; z-index: -2; background: linear-gradient(#0e1f35, rgb(14 31 53 / 0.86) 30%, rgb(14 31 53 / 0.45) 62%, rgb(14 31 53 / 0.3)); }
-.street-foot { position: absolute; inset: auto 0 0; z-index: 3; height: 13cqw; background: linear-gradient(transparent, rgb(14 31 53 / 0.8)); }
-.street h2 { max-width: 13em; font-size: clamp(32px, 5cqw, 66px); line-height: 1.02; font-weight: 500; letter-spacing: -0.045em; text-wrap: balance; overflow-wrap: anywhere; }
-.street-sub { margin-top: 14px; font-size: clamp(15px, 1.5cqw, 19px); line-height: 1.45; color: #d8e0e7; }
-.street-boards { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 60px 14px; margin-top: 64px; padding: 0; list-style: none; }
-.sign { position: relative; min-width: 0; }
-.sign-legs { position: absolute; z-index: -1; top: 90%; left: 22%; right: 22%; height: 20cqw; border: solid #3d5169; border-width: 0 6px; }
-.sign-frame { position: relative; padding: max(4px, 0.5cqw); border-radius: 4px; background: linear-gradient(#42566f, #1b2c43); box-shadow: 0 1.4cqw 2.6cqw rgb(6 14 26 / 0.5); }
-.best .sign-frame { box-shadow: 0 0 5cqw rgb(255 240 205 / 0.45), 0 1.4cqw 2.6cqw rgb(6 14 26 / 0.5); }
-.sign-lamps { position: absolute; inset: auto 0 100%; display: flex; justify-content: space-around; padding: 0 12%; } .sign-lamps i { width: 14%; height: max(4px, 0.6cqw); border-radius: 2px 2px 0 0; background: #8fa0b2; } .best .sign-lamps i { background: #fff6dc; }
-.sign-face { position: relative; aspect-ratio: 1.45; background: #13243a; }
-.sign-face .poster { position: absolute; inset: 0; display: flex; } .sign-face .dim { opacity: 0.2; }
-.sign-face .panel { container-type: inline-size; flex: 1; display: grid; place-items: center; overflow: hidden; background-size: cover; }
-.sign-face .panel span { padding: 0 6cqw; text-align: center; overflow-wrap: anywhere; font-size: 12cqw; line-height: 1.04; font-weight: 600; letter-spacing: -0.04em; }
-.sign:not(.best) .panel span { visibility: hidden; } /* Its name is on the plate, and half a name behind the number is hard to read. */
-.sign-face .tone-0 { background-color: #19c6b7; color: #0e1f35; } .sign-face .tone-1 { background-color: #d8e0e7; color: #0e1f35; } .sign-face .tone-2 { background-color: #a9b8c7; color: #0e1f35; }
-.sign-lit { clip-path: inset(calc(100% - var(--lit)) 0 0); }
-.sign-line { position: absolute; inset: auto 0 calc(var(--lit) - 1px); height: 2px; background: #fff; } .best .sign-line { display: none; }
-.sign-face strong { position: absolute; z-index: 2; left: 50%; top: calc(100% - var(--lit)); transform: translate(-50%, -50%); padding: 6px 10px; border-radius: 8px; background: #fff; color: #0e1f35; font-size: clamp(14px, 1.5cqw, 20px); line-height: 1.15; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.low .sign-face strong { top: auto; bottom: calc(var(--lit) + 8px); transform: translateX(-50%); } .best .sign-face strong { background: #c7e86b; font-size: clamp(17px, 2.1cqw, 28px); letter-spacing: -0.02em; }
-.sign-face.unknown { display: grid; place-content: center; justify-items: center; gap: 4px; padding: 8px; border: 2px dashed #7f90a2; color: #d8e0e7; font-size: 14px; line-height: 20px; text-align: center; } .unknown a { display: inline-flex; align-items: center; min-height: 44px; color: #19c6b7; font-weight: 600; }
-.sign-name { padding: 8px; background: #0b1829; font-size: 14px; line-height: 19px; } .sign-name b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(14px, 1.3cqw, 17px); line-height: 1.4; font-weight: 600; } .sign-name span { color: #d8e0e7; font-variant-numeric: tabular-nums; }
-
+/* Reports, below the street of billboards. */
 .report-figures { display: grid; grid-template-columns: 1fr 1fr; padding: 0; overflow: hidden; }
 .report-figures div { min-width: 0; padding: 16px; border-left: 1px solid var(--border); } .report-figures div:nth-child(odd) { border-left: 0; } .report-figures div:nth-child(n + 3) { border-top: 1px solid var(--border); }
 .report-figures dt { color: var(--text-muted); } .report-figures dd { margin: 2px 0 0; font-size: clamp(20px, 2.4vw, 32px); line-height: 1.2; font-weight: 500; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
@@ -44,9 +17,3 @@
   .report-table tbody tr > * { padding: 0; border: 0; text-align: left; } .report-table tbody th { grid-column: 1 / -1; font-size: 17px; } .report-table td::before { content: attr(data-label); display: block; font-size: 13px; line-height: 18px; color: var(--text-muted); }
 }
 @media (min-width: 900px) { .report-pair:has(> :nth-child(2)) { grid-template-columns: 1.15fr 1fr; } .report-figures { grid-template-columns: repeat(4, 1fr); } .report-figures div { padding: 20px 24px; border-top: 0 !important; } .report-figures div:nth-child(3) { border-left: 1px solid var(--border); } }
-@container (min-width: 641px) {
-  .street-scene { --w: 100cqw; --tip: 11cqw; padding: clamp(24px, 3.4cqw, 44px) clamp(20px, 3.4cqw, 48px) 16cqw; }
-  .street-boards { grid-template-columns: repeat(var(--n), minmax(0, 23cqw)); gap: clamp(12px, 2cqw, 28px); margin-top: clamp(56px, 6.4cqw, 84px); }
-  .sign-legs { height: 12cqw; border-width: 0 0.9cqw; }
-}
-@media (prefers-reduced-motion: no-preference) { .sign-lit { animation: light-up 900ms cubic-bezier(0.2, 0, 0, 1) backwards; } @keyframes light-up { from { clip-path: inset(100% 0 0); } } }

@@ -60,6 +60,32 @@ export function buildReport(summary: Summary): Report {
   return { headline, measure, meaning, bars: ranked.map((item) => ({ name: item.name, value: pick(item)!, best: pick(item) === bestCost })) };
 }
 
+export type NextStep = { title: string; text: string; link: string; href: string };
+
+/** One suggestion for one campaign, or for all of them when name is null. Fixed rules, like the report. */
+export function nextStep(summary: Summary, name: string | null): NextStep {
+  const report = buildReport(summary);
+  const open = { link: "Open the report", href: "/reports" };
+  const item = summary.campaigns.find((campaign) => campaign.name === name);
+  if (!item) return { title: report.headline, text: report.meaning[0] ?? "", ...open };
+  if (item.sales === null) {
+    return { title: "Did this ad pay for itself?", text: `It brought ${plural(item.clicks, "click")}. Add its sales, and we can tell you what each one cost.`, link: "Add sales", href: "/campaigns" };
+  }
+  if (item.costPerSale === null) return { title: "No sales yet", text: `It has spent ${money(item.spend)} so far.`, ...open };
+
+  const ranked = summary.campaigns.filter((campaign) => campaign.costPerSale !== null).sort((a, b) => a.costPerSale! - b.costPerSale!);
+  const best = ranked[0];
+  const few = item.sales < FEW_SALES ? `This is based on only ${plural(item.sales, "sale")}, so it could change quickly.` : null;
+  if (ranked.length === 1) return { title: `Each sale cost ${money(item.costPerSale)}`, text: few ?? "Add sales for your other ads to see which one costs least.", ...open };
+  if (item.costPerSale === best.costPerSale) {
+    return { title: "Do more of this", text: few ?? "Your cheapest sales come from here. Think about moving some money to it.", link: "Create a similar ad", href: "/create" };
+  }
+  const more = `A sale cost ${times(item.costPerSale / best.costPerSale!)} times as much as one from ${best.name}.`;
+  return /pause|inactive|off/i.test(item.status ?? "")
+    ? { title: "Try a new picture first", text: `${more} Change the ad before you start it again.`, link: "Create a new version", href: "/create" }
+    : { title: "This one costs more", text: more, ...open };
+}
+
 export const totalsLine = (summary: Summary) =>
   summary.totals.sales === null
     ? null

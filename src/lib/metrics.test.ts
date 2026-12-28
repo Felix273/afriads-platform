@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { change, channelTrend, previousTotals, rangeFor, sameSalesCoverage, summarise } from "./metrics";
-import { buildReport } from "./report";
+import { change, previousTotals, rangeFor, sameSalesCoverage, summarise, timeline, type Bar } from "./metrics";
+import { buildReport, nextStep } from "./report";
 import { sampleRows } from "./sample";
 import type { ResultRow } from "./types";
 
@@ -65,26 +65,37 @@ describe("comparing periods", () => {
   });
 });
 
-describe("channelTrend", () => {
-  it("adds up to the summary's clicks for daily periods", () => {
-    const rows = sampleRows();
+describe("timeline", () => {
+  const rows = sampleRows();
+  const add = (pick: (bar: Bar) => number | null, bars: Bar[]) => bars.reduce((sum, bar) => sum + (pick(bar) ?? 0), 0);
+
+  it("adds up to the summary for daily periods", () => {
     const range = rangeFor(rows, "28")!;
-    const trend = channelTrend(rows, range)!;
-    expect(trend.points).toHaveLength(28);
-    const sum = trend.series.flatMap((s) => s.values).reduce((a, b) => a + b, 0);
-    expect(sum).toBe(summarise(rows, [], range).totals.clicks);
+    const time = timeline(rows, [], range)!;
+    const { totals } = summarise(rows, [], range);
+    expect(time.bars).toHaveLength(28);
+    expect([add((b) => b.spend, time.bars), add((b) => b.clicks, time.bars), add((b) => b.sales, time.bars)]).toEqual([totals.spend, totals.clicks, totals.sales]);
   });
 
-  it("uses whole weeks for long periods", () => {
-    const rows = sampleRows();
-    const trend = channelTrend(rows, rangeFor(rows, "all")!)!;
-    expect(trend.unit).toBe("week");
-    expect(trend.points).toHaveLength(12);
-    expect(trend.points.at(-1)).toEqual({ from: "2026-12-18", to: "2026-12-24" });
+  it("uses whole weeks, then stretches of four weeks, for long periods", () => {
+    const time = timeline(rows, [], rangeFor(rows, "all")!)!;
+    expect([time.unit, time.bars.length]).toEqual(["week", 12]);
+    expect(time.bars.at(-1)).toMatchObject({ from: "2026-12-18", to: "2026-12-24" });
+    const long = timeline([row({ start: "2026-01-01" }), row({ start: "2026-12-31" })], [], { from: "2026-01-01", to: "2026-12-31" })!;
+    expect([long.unit, long.bars.length, long.bars.at(-1)!.to]).toEqual(["4 weeks", 13, "2026-12-31"]);
+  });
+
+  it("tells a day without sales apart from sales nobody recorded", () => {
+    const two = (sales: number | null) => [row({ sales }), row({ start: "2026-12-03", sales })];
+    const range = { from: "2026-12-01", to: "2026-12-03" };
+    expect(timeline(two(1), [], range)!.bars.map((bar) => bar.sales)).toEqual([1, 0, 1]);
+    expect(timeline(two(null), [], range)!.bars.map((bar) => bar.sales)).toEqual([null, null, null]);
+    expect(timeline(two(null), [{ id: "1", campaign: "A", date: "2026-12-02", count: 4 }], range)!.bars.map((bar) => bar.sales)).toEqual([null, 4, null]);
+    expect(timeline(two(1), [{ id: "1", campaign: "A", date: "2026-12-02", count: 4 }], range)!.bars[1].sales).toBe(0);
   });
 
   it("is not available when rows cover more than a day", () => {
-    expect(channelTrend([row({ start: "2026-12-01", end: "2026-12-28" })], all)).toBeNull();
+    expect(timeline([row({ start: "2026-12-01", end: "2026-12-28" })], [], all)).toBeNull();
   });
 });
 
@@ -115,7 +126,23 @@ describe("buildReport", () => {
 });
 
 it("does not draw days before the first result as zero", () => {
-  const day = (start: string) => ({ campaign: "A", channel: "Facebook", start, end: start, spend: 10, clicks: 5, sales: null, status: null });
-  const trend = channelTrend([day("2026-12-01"), day("2026-12-02")], { from: "2026-11-05", to: "2026-12-02" });
-  expect(trend?.points.map((point) => point.to)).toEqual(["2026-12-01", "2026-12-02"]);
+  const time = timeline([row({ start: "2026-12-01" }), row({ start: "2026-12-02" })], [], { from: "2026-11-05", to: "2026-12-02" });
+  expect(time?.bars.map((bar) => bar.to)).toEqual(["2026-12-01", "2026-12-02"]);
+});
+
+describe("nextStep", () => {
+  const step = (rows: ResultRow[], name: string | null, entered = []) => nextStep(summarise(rows, entered, all), name);
+  const rows = [row({ spend: 1000, sales: 20 }), row({ campaign: "B", spend: 1500, sales: 10, status: "PAUSED" }), row({ campaign: "C", sales: 0 }), row({ campaign: "D", sales: null }), row({ campaign: "E", spend: 900, sales: 9 })];
+
+  it("fits the advice to the ad", () => {
+    expect(["A", "B", "C", "D", "E", null].map((name) => step(rows, name).title)).toEqual([
+      "Do more of this", "Try a new picture first", "No sales yet", "Did this ad pay for itself?", "This one costs more", "A brought in the cheapest sales",
+    ]);
+    expect(step(rows, "B").text).toContain("3 times as much as one from A");
+  });
+
+  it("does not push more money on a few sales, or call the only ad the cheapest", () => {
+    expect(step([row({ sales: 2 }), row({ campaign: "B", sales: 1 })], "A").text).toContain("only 2 sales");
+    expect(step([row({ sales: 20 })], "A").title).toBe("Each sale cost KES 5.00");
+  });
 });

@@ -1,6 +1,6 @@
 # AfriAds design
 
-The website and the app have one job each. **The website** shows people, the product and clear promises. It has no figures, not even sample ones, because a new company has none of its own yet. **The app** follows the money: bands as wide as the spend on the left, and as wide as the sales on the right.
+The website and the app have one job each. **The website** shows people, the product and clear promises. It has no figures, not even sample ones, because a new company has none of its own yet. **The app** shows results on a billboard over Nairobi, where the ad itself is the chart.
 
 ## Website
 - The homepage opens on Nairobi, with the words "Get seen." standing behind the nearer towers. `nairobi-front.webp` is the same photo with everything behind the words cut away, so replace both together. Three dots open short notes that float beside them, and an open note never covers another dot. Further down, photos are cut at 58 degrees, the angle of the logo.
@@ -23,11 +23,19 @@ Two things differ from the guide, version 1.1. Headlines are Medium, not SemiBol
 - The public site is always light. The app has light and dark.
 - At the top of the homepage the words rise once and the dots pulse three times. Nothing moves if the person asked for less motion.
 
+## Overview
+- The ad's picture is cut into strips, one for each day, and each strip is lit as high as that day's result. Long periods use weeks, then four weeks. The strips turn when another ad is chosen, and stay still for people who ask for less motion.
+- An ad without a picture gets a poster with its name, in a light brand colour so the lit part stands out. People can add a picture. It stays in their browser.
+- A strip nobody has sales for is dark and reads "Not available", never zero. A file without daily rows lights the whole picture and says how to get days.
+- The road to a sale goes from money to clicks to sales. What we do not know stays dotted.
+- The billboard is a way to show results. Never suggest that AfriAds sells billboards.
+- The pictures in `public/ads` belong to the made-up results only.
+
 ## Create an ad
 - One question on each step. The preview beside it changes as people type.
 - Previews are neutral drawings, without platform logos, until each connection is live and we have permission.
 - The total cost is always in view before anyone can go on, split by platform.
 
 ## Charts
-- `money-flow.tsx` is our own drawing, because the width changes meaning on the way. Teal is always the cheapest campaign. Unknown sales end in a dotted line, never in zero. Its words are real text.
-- The other charts are drawn with [bklit](https://bklit.com) (`@bklit/ui`, a beta, so the version is pinned). They are hidden from screen readers and have no keyboard control, so each one must have its values as real text or a table beside it.
+- `billboard.tsx` and `sale-road.tsx` are our own drawings. The billboard works with a pointer, a finger and the arrow keys, and its values are also in a table.
+- The bars in Reports are drawn with [bklit](https://bklit.com) (`@bklit/ui`, a beta, so the version is pinned). They are hidden from screen readers and have no keyboard control, so each one must have its values as real text or a table beside it.

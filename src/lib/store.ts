@@ -63,13 +63,16 @@ function update(change: (workspace: Workspace) => Workspace) {
 }
 
 export const loadSample = () =>
-  update((w) => ({ ...w, source: "sample", fileName: null, rows: sampleRows(), enteredSales: [] }));
+  update((w) => ({ ...w, source: "sample", fileName: null, rows: sampleRows(), enteredSales: [], pictures: {} }));
 
 export const replaceResults = (rows: ResultRow[], fileName: string) =>
-  update((w) => ({ ...w, source: "file", fileName, rows, enteredSales: w.source === "file" ? w.enteredSales : [] }));
+  update((w) => ({ ...w, source: "file", fileName, rows, enteredSales: w.source === "file" ? w.enteredSales : [], pictures: w.source === "file" ? w.pictures : {} }));
 
 export const addSale = (sale: Omit<EnteredSale, "id">) =>
   update((w) => ({ ...w, enteredSales: [...w.enteredSales, { ...sale, id: crypto.randomUUID() }] }));
+
+export const setPicture = (campaign: string, picture: string) =>
+  update((w) => ({ ...w, pictures: { ...w.pictures, [campaign]: picture } }));
 
 export const removeSale = (id: string) =>
   update((w) => ({ ...w, enteredSales: w.enteredSales.filter((sale) => sale.id !== id) }));

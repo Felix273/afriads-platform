@@ -143,18 +143,14 @@ export function change(now: number | null, before: number | null | undefined): n
 export const sameSalesCoverage = (a: Totals, b: Totals) =>
   a.campaignsWithSales.join("\n") === b.campaignsWithSales.join("\n");
 
-export type Trend = {
-  unit: "day" | "week";
-  points: Range[];
-  series: { name: string; values: number[] }[];
-};
+export type Bar = Range & { spend: number; clicks: number; sales: number | null };
+export type Timeline = { unit: "day" | "week" | "4 weeks"; bars: Bar[] };
 
-const MAX_WEEKS = 12;
-const OTHER = "Other";
+const MAX_BARS = 31;
 
-/** Clicks or spend over time by channel. Channels keep the same order, and so the same colour, for both.
+/** Results over time, as days when they fit, then weeks, then stretches of four weeks.
  * Needs daily rows: a total for a month says nothing about its shape. */
-export function channelTrend(rows: ResultRow[], range: Range, measure: "clicks" | "spend" = "clicks"): Trend | null {
+export function timeline(rows: ResultRow[], entered: EnteredSale[], range: Range): Timeline | null {
   const inside = rows.filter((row) => row.end >= range.from && row.start <= range.to);
   if (inside.length === 0 || inside.some((row) => row.start !== row.end)) return null;
 
@@ -162,26 +158,30 @@ export function channelTrend(rows: ResultRow[], range: Range, measure: "clicks" 
   const first = rows.reduce((day, row) => (row.start < day ? row.start : day), range.to);
   const days = daysBetween(first > range.from ? first : range.from, range.to);
   if (days < 2) return null;
-  const unit = days <= 31 ? "day" : "week";
-  const size = unit === "day" ? 1 : 7;
-  // Weeks count back from the last day. A part week at the start would look like a false dip, so it is dropped.
-  const count = unit === "day" ? days : Math.min(MAX_WEEKS, Math.floor(days / 7));
-  const points = Array.from({ length: count }, (_, i) => {
-    const to = addDays(range.to, -size * (count - 1 - i));
-    return { from: addDays(to, 1 - size), to };
+  const [unit, size] = days <= MAX_BARS ? ["day", 1] as const : days <= MAX_BARS * 7 ? ["week", 7] as const : ["4 weeks", 28] as const;
+  // Bars count back from the last day. A part week at the start would look like a false dip, so it is dropped.
+  const count = Math.min(MAX_BARS, Math.floor(days / size));
+  const start = addDays(range.to, 1 - count * size);
+  const bars = Array.from({ length: count }, (_, i): Bar => {
+    const from = addDays(start, i * size);
+    return { from, to: addDays(from, size - 1), spend: 0, clicks: 0, sales: null };
   });
+  const barFor = (day: string): Bar | undefined => (day < start || day > range.to ? undefined : bars[Math.floor((daysBetween(start, day) - 1) / size)]);
 
-  const volume = new Map<string, number>();
-  for (const row of rows) volume.set(row.channel, (volume.get(row.channel) ?? 0) + row.clicks);
-  const names = [...volume].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([name]) => name);
-  const shown = names.length > 3 ? names.slice(0, 3) : names;
-  const labels = names.length > 3 ? [...shown, OTHER] : shown;
-
-  const values = new Map(labels.map((label) => [label, points.map(() => 0)]));
+  // When the source tracks sales, a day without any is a real zero.
+  const tracksSales = new Set(rows.filter((row) => row.sales !== null).map((row) => row.campaign));
+  if (tracksSales.size > 0) for (const bar of bars) bar.sales = 0;
   for (const row of inside) {
-    const index = count - 1 - Math.floor((daysBetween(row.start, range.to) - 1) / size);
-    if (index < 0) continue;
-    values.get(shown.includes(row.channel) ? row.channel : OTHER)![index] += row[measure];
+    const bar = barFor(row.start);
+    if (!bar) continue;
+    bar.spend += row.spend;
+    bar.clicks += row.clicks;
+    if (row.sales !== null) bar.sales = (bar.sales ?? 0) + row.sales;
   }
-  return { unit, points, series: labels.map((name) => ({ name, values: values.get(name)! })) };
+  const names = new Set(inside.map((row) => row.campaign));
+  for (const sale of entered) {
+    const bar = barFor(sale.date);
+    if (bar && names.has(sale.campaign) && !tracksSales.has(sale.campaign)) bar.sales = (bar.sales ?? 0) + sale.count;
+  }
+  return { unit, bars };
 }

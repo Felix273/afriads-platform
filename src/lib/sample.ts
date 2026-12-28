@@ -11,6 +11,14 @@ const CAMPAIGNS = [
   { name: "School term", status: "Active", first: 42, spend: 1100, cost: 13, sale: null, facebook: 0.6, growth: 0.3 },
 ];
 
+/** Pictures for the made-up campaigns, and the part to show when there is little room. */
+export const SAMPLE_PICTURES: Record<string, { src: string; at: string }> = {
+  "Holiday sale": { src: "/ads/holiday.webp", at: "56%" },
+  "New stores": { src: "/ads/stores.webp", at: "64%" },
+  "School term": { src: "/ads/school.webp", at: "78%" },
+  "Loyalty offer": { src: "/ads/loyalty.webp", at: "82%" },
+};
+
 /** Made-up results with a steady shape. The same numbers every time, and always labelled as sample data. */
 export function sampleRows(): ResultRow[] {
   const rows: ResultRow[] = [];

@@ -26,6 +26,8 @@ export type Workspace = {
   fileName: string | null;
   rows: ResultRow[];
   enteredSales: EnteredSale[];
+  /** Pictures people added for the billboard, by campaign, as small data addresses. */
+  pictures?: Record<string, string>;
   /** The ad being written. Pictures and videos are not kept. */
   draft?: AdDraft;
 };

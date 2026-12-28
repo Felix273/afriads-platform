@@ -13,6 +13,12 @@ export function artFor(workspace: Workspace, name: string, tone: number): Art {
   return { name, src: own ?? sample?.src ?? null, at: own ? "50%" : sample?.at ?? "50%", tone: tone % 3 };
 }
 
+/** The same look for each campaign on every page. */
+export function artPicker(workspace: Workspace) {
+  const names = [...new Set(workspace.rows.map((row) => row.campaign))];
+  return (name: string) => artFor(workspace, name, names.indexOf(name));
+}
+
 const background = (art: Art) => (art.src ? { backgroundImage: `url("${art.src}")`, backgroundPosition: `${art.at} 50%` } : undefined);
 
 export function Thumb({ art }: { art: Art }) {

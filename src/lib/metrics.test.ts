@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { change, previousTotals, rangeFor, sameSalesCoverage, summarise, timeline, type Bar } from "./metrics";
-import { buildReport, nextStep } from "./report";
+import { change, previousTotals, rangeFor, sameSalesCoverage, summarise, timeline, weekdays, type Bar } from "./metrics";
+import { buildReport, buildStreet, gotWords, nextStep } from "./report";
 import { sampleRows } from "./sample";
 import type { ResultRow } from "./types";
 
@@ -108,16 +108,17 @@ describe("buildReport", () => {
     expect(report.headline).toBe("A brought in the cheapest sales");
     expect(report.bars.map((b) => b.name)).toEqual(["A", "B"]);
     expect(report.meaning).toEqual([
-      "A sale from B cost 3 times as much as a sale from A.",
-      "C spent KES 100 and has no recorded sales yet.",
-      "Sales are not available for D, so it is not in this comparison.",
+      { about: "A", text: "A made 20 of your 30 recorded sales. That is 67% of the sales, from 38% of the money behind them." },
+      { about: "B", text: "A sale from B cost 3 times as much as a sale from A." },
+      { about: "C", text: "C spent KES 100 and has no recorded sales yet." },
+      { about: "D", text: "We cannot tell if D paid for itself. It spent KES 100, and its sales are not recorded." },
     ]);
   });
 
   it("falls back to clicks when nobody recorded sales", () => {
     const report = buildReport(summarise([row({ sales: null }), row({ campaign: "B", spend: 300, sales: null })], [], all));
     expect(report.measure).toBe("Cost for each click");
-    expect(report.meaning.at(-1)).toMatch(/cannot say which one brought in customers/);
+    expect(report.meaning.at(-1)!.text).toMatch(/cannot say which one brought in customers/);
   });
 
   it("copes with nothing to compare", () => {
@@ -144,5 +145,41 @@ describe("nextStep", () => {
   it("does not push more money on a few sales, or call the only ad the cheapest", () => {
     expect(step([row({ sales: 2 }), row({ campaign: "B", sales: 1 })], "A").text).toContain("only 2 sales");
     expect(step([row({ sales: 20 })], "A").title).toBe("Each sale cost KES 5.00");
+  });
+});
+
+describe("buildStreet", () => {
+  it("lights each ad against the cheapest, and keeps no sales apart from unknown sales", () => {
+    const street = buildStreet(summarise([
+      row({ spend: 1000, sales: 5 }), row({ campaign: "B", spend: 800, sales: 1 }),
+      row({ campaign: "C", sales: 0 }), row({ campaign: "D", sales: null }), row({ campaign: "E", sales: null }),
+    ], [], all))!;
+    expect(street.amount).toBe(1000);
+    expect(street.boards.map((board) => [board.name, board.got, board.lit, board.best])).toEqual([["A", 5, 1, true], ["B", 1.25, 0.25, false], ["C", 0, 0, false], ["D", null, 0, false]]);
+    expect(street.more).toBe(1);
+  });
+
+  it("compares clicks when nobody recorded sales, and is empty with nothing to compare", () => {
+    expect(buildStreet(summarise([row({ sales: null })], [], all))).toMatchObject({ amount: 100, noun: "click", boards: [{ got: 10 }] });
+    expect(buildStreet(summarise([], [], all))).toBeNull();
+  });
+
+  it("never rounds a real result down to nothing", () => {
+    expect([0, 0.02, 1, 4.24, 250].map((got) => gotWords(got, "sale"))).toEqual(["0 sales", "Under 0.1 sales", "1 sale", "4.2 sales", "250 sales"]);
+  });
+});
+
+describe("weekdays", () => {
+  const days = (count: number, sales: number | null) => Array.from({ length: count }, (_, i) => row({ start: `2026-12-${String(i + 1).padStart(2, "0")}`, sales: sales === null ? null : i % 7 === 5 ? sales * 3 : sales }));
+
+  it("averages each day and names the best one", () => {
+    // 1 December 2026 is a Tuesday, so the busy day is a Sunday.
+    expect(weekdays(days(28, 2), { from: "2026-12-01", to: "2026-12-28" })).toEqual({ measure: "sales", days: 28, values: [2, 2, 2, 2, 2, 2, 6], best: 6 });
+  });
+
+  it("names no best day for a short period, a tie or rows that cover more than a day", () => {
+    expect(weekdays(days(7, 2), { from: "2026-12-01", to: "2026-12-07" })!.best).toBeNull();
+    expect(weekdays(days(28, null), { from: "2026-12-01", to: "2026-12-28" })).toMatchObject({ measure: "clicks", best: null });
+    expect(weekdays([row({ end: "2026-12-28" })], all)).toBeNull();
   });
 });

@@ -31,6 +31,13 @@ Two things differ from the guide, version 1.1. Headlines are Medium, not SemiBol
 - The billboard is a way to show results. Never suggest that AfriAds sells billboards.
 - The pictures in `public/ads` belong to the made-up results only.
 
+## Reports
+- A report compares the ads. Each ad has a billboard, lit by what the same amount of money brought in. The cheapest is fully lit and the others are measured against it.
+- An ad without recorded sales has a dashed, empty board and a link to add them, never a zero.
+- With more than four ads, the billboards show the four cheapest and the table has them all.
+- A best day of the week is only named from two weeks up, and never from sales people typed in.
+- The PDF looks like the screen. `street-image.ts` draws its picture, so change it together with `street.tsx`.
+
 ## Create an ad
 - One question on each step. The preview beside it changes as people type.
 - Previews are neutral drawings, without platform logos, until each connection is live and we have permission.
@@ -38,4 +45,4 @@ Two things differ from the guide, version 1.1. Headlines are Medium, not SemiBol
 
 ## Charts
 - `billboard.tsx` and `sale-road.tsx` are our own drawings. The billboard works with a pointer, a finger and the arrow keys, and its values are also in a table.
-- The bars in Reports are drawn with [bklit](https://bklit.com) (`@bklit/ui`, a beta, so the version is pinned). They are hidden from screen readers and have no keyboard control, so each one must have its values as real text or a table beside it.
+- Every chart has its values as real text or a table beside it.

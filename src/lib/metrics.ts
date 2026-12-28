@@ -185,3 +185,26 @@ export function timeline(rows: ResultRow[], entered: EnteredSale[], range: Range
   }
   return { unit, bars };
 }
+
+export type Week = { measure: "sales" | "clicks"; days: number; values: number[]; best: number | null };
+
+/** Results for each day of the week, Monday first: averages from two weeks up, plain totals below that.
+ * Sales people typed in are left out. They are often one total on one date, which would invent a best day. */
+export function weekdays(rows: ResultRow[], range: Range): Week | null {
+  const inside = rows.filter((row) => row.end >= range.from && row.start <= range.to);
+  if (inside.length === 0 || inside.some((row) => row.start !== row.end)) return null;
+  const first = rows.reduce((day, row) => (row.start < day ? row.start : day), range.to);
+  const from = first > range.from ? first : range.from;
+  const days = daysBetween(from, range.to);
+  if (days < 7) return null;
+
+  const measure = inside.some((row) => row.sales) ? "sales" : "clicks";
+  const weekday = (iso: string) => (new Date(iso).getUTCDay() + 6) % 7;
+  const sums = Array<number>(7).fill(0), counts = Array<number>(7).fill(0);
+  for (let i = 0; i < days; i++) counts[weekday(addDays(from, i))] += 1;
+  for (const row of inside) sums[weekday(row.start)] += row[measure] ?? 0;
+  const values = sums.map((sum, i) => (days < 14 ? sum : sum / counts[i]));
+  const top = Math.max(...values);
+  if (top === 0) return null;
+  return { measure, days, values, best: days >= 14 && values.filter((value) => value === top).length === 1 ? values.indexOf(top) : null };
+}

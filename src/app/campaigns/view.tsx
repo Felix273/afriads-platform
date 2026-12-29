@@ -59,8 +59,8 @@ function Ads({ workspace, summary, onSales }: { workspace: Workspace; summary: S
   return (
     <>
       <Next campaigns={campaigns} cheapest={cheapest} art={art} onSales={onSales} />
-      <div className="ad-tools">
-        <div className="ad-filters" role="group" aria-label="Show">
+      <div className="camp-tools">
+        <div className="camp-filters" role="group" aria-label="Show">
           {FILTERS.map(([label], i) => counts[i] > 0 && <button key={label} type="button" aria-pressed={i === chosen} onClick={() => setFilter(i)}>{label} <span>{number(counts[i])}</span></button>)}
         </div>
         <div className="find">
@@ -70,8 +70,8 @@ function Ads({ workspace, summary, onSales }: { workspace: Workspace; summary: S
       </div>
       <p className="sr-only" role="status">{number(shown.length)} of {plural(campaigns.length, "ad")}</p>
       {shown.length === 0 && <p className="card muted">No ad here matches “{find.trim()}”.</p>}
-      <p className="muted small ad-key">The light on each ad follows its own sales over time.</p>
-      <ul className="ad-cards">
+      <p className="muted small camp-key">The light on each ad follows its own sales over time.</p>
+      <ul className="camp-cards">
         {shown.map((item) => (
           <AdCard
             key={item.name} item={item} art={art(item.name)} cheapest={item.name === cheapest} onSales={() => onSales(item.name)}
@@ -121,14 +121,14 @@ function AdCard({ item, art, time: daily, cheapest, onSales }: { item: CampaignT
   const best = time && top > 0 && values.indexOf(top) === values.lastIndexOf(top) ? time.bars[values.indexOf(top)] : null;
   const unknown = item.sales === null;
   return (
-    <li className="card ad-card">
-      <div className={unknown ? "ad-face unknown" : "ad-face"}>
+    <li className="card camp-card">
+      <div className={unknown ? "camp-face unknown" : "camp-face"}>
         <Poster arts={[art]} className="dim" />
         {!unknown && item.sales! > 0 && <Poster arts={[art]} className="lit" style={time ? { clipPath: litShape(values) } : undefined} />}
         {unknown && <button type="button" className="button main" onClick={onSales}>Add sales<span className="sr-only"> for {item.name}</span></button>}
       </div>
-      <div className="ad-body">
-        <div className="ad-title"><h2>{item.name}</h2>{item.status && <Status value={item.status} />}</div>
+      <div className="camp-body">
+        <div className="camp-title"><h2>{item.name}</h2>{item.status && <Status value={item.status} />}</div>
         <p className="muted small">
           {unknown ? "Sales are not recorded, so this ad stays dark." : item.salesFrom === "you" ? "Sales added by you" : best ? `Best ${time!.unit === "4 weeks" ? "stretch" : time!.unit}: ${plural(top, "sale")}, ${barDates(best)}` : item.sales === 0 ? "No sales yet" : item.channels.join(" and ")}
         </p>
@@ -138,7 +138,7 @@ function AdCard({ item, art, time: daily, cheapest, onSales }: { item: CampaignT
           <div><dt>Sales</dt><dd>{unknown ? "Unknown" : number(item.sales!)}</dd></div>
           {!unknown && <div><dt>Each sale</dt><dd>{item.costPerSale === null ? "None yet" : cheapest ? <mark>{money(item.costPerSale)}</mark> : money(item.costPerSale)}</dd></div>}
         </dl>
-        <div className="ad-actions">
+        <div className="camp-actions">
           <button type="button" className="link" onClick={() => { setChosen(item.name); router.push("/overview"); }}>See results<span className="sr-only"> for {item.name}</span></button>
           {item.salesFrom === "you" && <button type="button" className="link" onClick={onSales}>Change sales<span className="sr-only"> for {item.name}</span></button>}
           <PictureButton campaign={item.name} has={art.src !== null} />

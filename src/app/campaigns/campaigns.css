@@ -1,6 +1,6 @@
 /* Campaigns. Each ad is a small billboard, lit by its sales. */
 .next h2 { max-width: 11em; font-size: clamp(30px, 4.2cqw, 54px); } .next .street-sub { max-width: 32em; } .next .button { margin-top: 22px; } .next .main:hover { background: #fff; color: #0e1f35; }
-.next-row { position: relative; z-index: 1; display: grid; gap: 44px; }
+.next-row { display: grid; gap: 44px; } .next-row > div { position: relative; z-index: 3; min-width: 0; } .next-sign { position: relative; z-index: 1; }
 .next-sign { padding: 0; list-style: none; max-width: 300px; } .next .sign-legs { height: 30cqw; }
 
 .camp-tools { display: grid; gap: 12px; margin-top: 8px; }

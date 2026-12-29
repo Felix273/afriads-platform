@@ -45,14 +45,25 @@ export function City({ label, className = "", children }: { label: string; class
 export function Sign({ name, note, lit, best, art, words, add }: { name: string; note: string; lit: number; best: boolean; art: Art; words: string | null; add?: ReactNode }) {
   return (
     <li className={best ? "sign best" : lit < 0.7 ? "sign low" : "sign"} style={{ "--lit": `${lit * 100}%` } as CSSProperties}>
-      <span className="sign-legs" />
-      <div className="sign-frame">
-        <span className="sign-lamps" aria-hidden="true"><i /><i /></span>
+      <Board name={name} note={note}>
         {words === null
           ? <div className="sign-face unknown"><span>Sales not recorded</span>{add}</div>
           : <div className="sign-face"><Poster arts={[art]} className="dim" /><Poster arts={[art]} className="sign-lit" /><i className="sign-line" /><strong>{words}</strong></div>}
+      </Board>
+    </li>
+  );
+}
+
+/** The board itself: legs, frame, lamps and name plate. It belongs inside an element with the class "sign". */
+export function Board({ name, note, children }: { name: string; note: string; children: ReactNode }) {
+  return (
+    <>
+      <span className="sign-legs" />
+      <div className="sign-frame">
+        <span className="sign-lamps" aria-hidden="true"><i /><i /></span>
+        {children}
       </div>
       <p className="sign-name"><b title={name}>{name}</b><span>{note}</span></p>
-    </li>
+    </>
   );
 }

@@ -136,10 +136,6 @@ input[aria-invalid] { border: 2px solid var(--danger); }
 .choice { display: flex; gap: 2px; padding: 4px; margin-bottom: 16px; border-radius: var(--radius-control); background: var(--bg); }
 .choice button { min-height: 36px; padding: 6px 16px; border: 0; border-radius: var(--radius-control); background: none; font-weight: 600; cursor: pointer; }
 .choice button[aria-pressed="true"] { background: var(--text); color: var(--surface); }
-.columns { display: grid; gap: 16px; }
-@media (min-width: 900px) { .columns { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 1100px) { .columns.wide-left { grid-template-columns: 1.7fr 1fr; } }
-@media (max-width: 1099px) { .columns.wide-left { grid-template-columns: minmax(0, 1fr); } }
 
 /* Tables */
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -155,16 +151,6 @@ tbody tr:last-child > * { border-bottom: 0; }
 .scroll { max-height: 280px; overflow: auto; margin-top: 8px; }
 
 /* Add results */
-.drop { display: grid; justify-items: center; gap: 6px; padding: 40px 16px; margin-bottom: 12px; border: 2px dashed var(--control); border-radius: var(--radius-card); text-align: center; cursor: pointer; }
-.drop:hover, .drop.over { background: var(--selected); }
-.drop:focus-within { outline: 2px solid var(--link); outline-offset: 2px; }
-.drop svg { color: var(--link); }
-.steps { display: grid; gap: 8px; padding-left: 20px; }
-.mapping { display: grid; gap: 16px; margin-top: 16px; }
-@media (min-width: 640px) { .mapping { grid-template-columns: 1fr 1fr; } }
-.found { display: grid; gap: 8px; }
-.found div { display: flex; justify-content: space-between; gap: 16px; }
-.found dt { color: var(--text-muted); } .found dd { font-weight: 600; text-align: right; }
 dialog { width: min(480px, calc(100vw - 32px)); padding: 32px; border: 0; border-radius: var(--radius-card); background: var(--surface); color: var(--text); }
 dialog::backdrop { background: rgb(14 31 53 / 0.7); }
 .sales-result { margin-bottom: 16px; padding: 14px 16px; border-radius: var(--radius-control); background: var(--selected); }

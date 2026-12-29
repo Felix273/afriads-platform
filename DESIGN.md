@@ -44,6 +44,11 @@ Two things differ from the guide, version 1.1. Headlines are Medium, not SemiBol
 - An ad without recorded sales stays dark, says "Unknown", and has the button to add them on its face.
 - Sales typed in are one total, so they light the whole picture and never show a best day.
 
+## Add results
+- The empty billboard is where the file goes. The whole page takes a dropped file.
+- After choosing a file, people see their own ads and total first. Matching columns stays closed unless the file cannot be used.
+- Always say what adding a file replaces, and what stays.
+
 ## Create an ad
 - One question on each step. The preview beside it changes as people type.
 - Previews are neutral drawings, without platform logos, until each connection is live and we have permission.

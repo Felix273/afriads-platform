@@ -6,11 +6,11 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { PageHead } from "@/components/results";
 import { Field, Notice } from "@/components/ui";
 import {
-  adCost, AGES, checkStep, COUNTIES, emptyDraft, GOALS, hasPlatform, LIMITS, needsWebsite, PLATFORMS, sampleDraft, shownWebsite, STEPS,
-  type AdDraft, type AdErrors, type Media,
+  adCost, adName, AGES, checkStep, COUNTIES, emptyDraft, GOALS, hasPlatform, HOURS, LIMITS, needsWebsite, openDraft, PLATFORMS, sampleDraft, shareOwn,
+  shownWebsite, STEPS, type AdDraft, type AdErrors, type Media,
 } from "@/lib/ad";
 import { formatDate, toIso } from "@/lib/dates";
-import { money, plural } from "@/lib/format";
+import { money, number, plural } from "@/lib/format";
 import { saveDraft, useWorkspace } from "@/lib/store";
 import { AllPreviews, LivePreview } from "./preview";
 
@@ -26,10 +26,12 @@ type StepProps = { draft: AdDraft; errors: AdErrors; set: (change: Partial<AdDra
 export function View() {
   const workspace = useWorkspace()!;
   const [today] = useState(localToday);
-  const [draft, setDraft] = useState<AdDraft>(() => workspace.draft ?? emptyDraft(today));
+  const [draft, setDraft] = useState<AdDraft>(() => (workspace.draft ? openDraft(workspace.draft, today) : emptyDraft(today)));
   const [media, setMedia] = useState<Media>(NO_MEDIA);
   const [step, setStep] = useState(0);
-  const [errors, setErrors] = useState<AdErrors>({});
+  // Problems show after someone tries to go on, and each one goes away as soon as it is fixed.
+  const [tried, setTried] = useState(false);
+  const errors: AdErrors = tried ? checkStep(step, draft, media, today) : {};
   const [done, setDone] = useState(false);
   const form = useRef<HTMLFormElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
@@ -45,7 +47,7 @@ export function View() {
   const set = (change: Partial<AdDraft>) => setDraft((now) => ({ ...now, ...change }));
   function go(next: number) {
     moved.current = true;
-    setErrors({});
+    setTried(false);
     saveDraft(draft);
     // Each step gets its own place in the history, so a phone's back button goes back one step.
     window.history.pushState({ ...window.history.state, adStep: next }, "");
@@ -59,7 +61,7 @@ export function View() {
       const unfinished = STEPS.findIndex((_, i) => i < wanted && Object.keys(checkStep(i, draft, media, today)).length > 0);
       const next = unfinished === -1 ? wanted : unfinished;
       moved.current = true;
-      setErrors({});
+      setTried(false);
       setDone(next >= STEPS.length);
       setStep(Math.min(next, STEPS.length - 1));
     }
@@ -69,7 +71,7 @@ export function View() {
   function submit(event: FormEvent) {
     event.preventDefault();
     const found = checkStep(step, draft, media, today);
-    setErrors(found);
+    setTried(true);
     const first = Object.keys(found)[0];
     if (first) form.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
     else go(step + 1);
@@ -78,7 +80,7 @@ export function View() {
     setDraft(next);
     setMedia(files);
     saveDraft(next);
-    setErrors({});
+    setTried(false);
     setDone(false);
     setStep(0);
     window.history.pushState({ ...window.history.state, adStep: 0 }, "");
@@ -114,7 +116,7 @@ export function View() {
           {step === 1 && <AdStep {...props} media={media} setMedia={(change) => setMedia((now) => ({ ...now, ...change }))} />}
           {step === 2 && <AudienceStep {...props} />}
           {step === 3 && <BudgetStep {...props} today={today} />}
-          {last && <CheckStep draft={draft} media={media} business={workspace.businessName} onEdit={go} />}
+          {last && <CheckStep {...props} media={media} business={workspace.businessName} onEdit={go} />}
           <div className="ad-actions">
             {step > 0 && <button className="button second large" type="button" onClick={() => go(step - 1)}>Back</button>}
             <button className="button main large" type="submit">{last ? "See what happens next" : "Continue"}</button>
@@ -127,10 +129,11 @@ export function View() {
 }
 
 /** A group of choices. The error is tied to the group, so it is read out with it. */
-function Group({ name, label, error, children }: { name: string; label: string; error?: string; children: ReactNode }) {
+function Group({ name, label, note, error, children }: { name: string; label: string; note?: string; error?: string; children: ReactNode }) {
   return (
     <fieldset aria-describedby={error ? `${name}-error` : undefined}>
       <legend>{label}</legend>
+      {note && <p className="muted">{note}</p>}
       {children}
       {error && <p className="field-error" id={`${name}-error`} role="alert">{error}</p>}
     </fieldset>
@@ -148,7 +151,7 @@ function GoalStep({ draft, errors, set }: StepProps) {
           </label>
         ))}
       </Group>
-      <Group name="platforms" label="Where to show it" error={errors.platforms}>
+      <Group name="platforms" label="Where to show it" note="Plan your ad now. You connect your accounts when posting opens." error={errors.platforms}>
         {PLATFORMS.map((item) => (
           <label className="option" key={item.id}>
             <input
@@ -156,6 +159,7 @@ function GoalStep({ draft, errors, set }: StepProps) {
               onChange={(event) => set({ platforms: PLATFORMS.map((p) => p.id).filter((id) => (id === item.id ? event.target.checked : hasPlatform(draft, id))) })}
             />
             <span><strong>{item.name}</strong>{item.help}</span>
+            <em>Opens soon</em>
           </label>
         ))}
       </Group>
@@ -289,38 +293,71 @@ function AudienceStep({ draft, errors, set }: StepProps) {
 }
 
 function BudgetStep({ draft, errors, set, today }: StepProps & { today: string }) {
-  const cost = adCost(draft);
+  const { parts, days, daily, total } = adCost(draft);
   return (
     <>
-      {cost.parts.map((item) => (
-        <Field key={item.id} label={`${item.name}, KES a day`} error={errors[item.id]}>
-          {(props) => <input {...props} name={item.id} inputMode="numeric" maxLength={8} value={draft.daily[item.id]} onChange={(event) => set({ daily: { ...draft.daily, [item.id]: event.target.value } })} />}
-        </Field>
-      ))}
+      <Field label="Total to spend, in KES" error={errors.total} help={total > 0 && days > 0 ? `About ${money(daily)} a day for ${plural(days, "day")}` : "For the whole ad, on every platform together."}>
+        {(props) => <input {...props} className="ad-total" name="total" inputMode="numeric" autoComplete="off" maxLength={12} value={draft.total} onChange={(event) => set({ total: event.target.value })} />}
+      </Field>
+      {parts.length > 1 && (
+        <fieldset className="ad-share">
+          <legend>How to share it</legend>
+          <p className="muted">Change one amount and the rest adjusts to fit your total.</p>
+          <Split parts={parts} />
+          <ul>
+            {parts.map((part) => (
+              <li key={part.id}>
+                <label htmlFor={`share-${part.id}`}><i className={part.id} aria-hidden="true" />{part.name}</label>
+                <input
+                  id={`share-${part.id}`} name={part.id} inputMode="numeric" autoComplete="off" maxLength={12} disabled={total === 0}
+                  aria-invalid={errors[part.id] ? true : undefined} aria-describedby={`share-${part.id}-note`}
+                  value={part.typed ?? (total > 0 ? number(part.amount) : "")} onChange={(event) => set({ own: shareOwn(draft, part.id, event.target.value) })}
+                />
+                <p id={`share-${part.id}-note`} className={errors[part.id] ? "field-error" : "muted small"} role={errors[part.id] ? "alert" : undefined}>
+                  {errors[part.id] ?? (total > 0 && days > 0 ? `About ${money(part.amount / days)} a day` : "")}
+                </p>
+              </li>
+            ))}
+          </ul>
+          {draft.own.length > 0 && <button type="button" className="link" onClick={() => set({ own: [] })}>Share it evenly</button>}
+        </fieldset>
+      )}
       <div className="pair">
         <Field label="First day" error={errors.start}>{(props) => <input {...props} name="start" type="date" min={today} value={draft.start} onChange={(event) => set({ start: event.target.value })} />}</Field>
         <Field label="Last day" error={errors.end}>{(props) => <input {...props} name="end" type="date" min={draft.start || today} value={draft.end} onChange={(event) => set({ end: event.target.value })} />}</Field>
       </div>
-      <Cost draft={draft} />
+      <Group name="hours" label="When it shows" error={errors.hours}>
+        {HOURS.map((item) => (
+          <label className="option" key={item.id}>
+            <input type="radio" name="hours" checked={draft.hours === item.id} onChange={() => set({ hours: item.id })} />
+            <span><strong>{item.name}</strong>{item.help}</span>
+          </label>
+        ))}
+      </Group>
       <p className="muted small">You pay each platform directly. A platform may spend a little more on one day and less on another, may add tax, and sets its own smallest daily amount.</p>
     </>
   );
 }
 
+type Parts = ReturnType<typeof adCost>["parts"];
+
+function Split({ parts }: { parts: Parts }) {
+  return <div className="ad-split" aria-hidden="true">{parts.map((part) => part.amount > 0 && <i key={part.id} className={part.id} style={{ flexGrow: part.amount }} />)}</div>;
+}
+
 /** The same idea as the overview: the money, and where it goes. */
 function Cost({ draft }: { draft: AdDraft }) {
   const { parts, daily, days, total } = adCost(draft);
-  if (total === 0) return null;
   return (
     <div className="ad-cost">
-      <p><span>About</span><strong>{money(total)}</strong><span>in total, {money(daily)} a day for {plural(days, "day")}</span></p>
-      <div className="ad-split" aria-hidden="true">{parts.map((part) => part.daily > 0 && <i key={part.id} className={part.id} style={{ flexGrow: part.daily }} />)}</div>
-      <ul>{parts.map((part) => <li key={part.id}><i className={part.id} aria-hidden="true" />{part.name}<strong>{money(part.daily * days)}</strong></li>)}</ul>
+      <p><span>Total to spend</span><strong>{money(total)}</strong><span>About {money(daily)} a day for {plural(days, "day")}</span></p>
+      <Split parts={parts} />
+      <ul>{parts.map((part) => <li key={part.id}><i className={part.id} aria-hidden="true" />{part.name}<strong>{money(part.amount)}</strong></li>)}</ul>
     </div>
   );
 }
 
-function CheckStep({ draft, media, business, onEdit }: { draft: AdDraft; media: Media; business: string; onEdit: (step: number) => void }) {
+function CheckStep({ draft, errors, set, media, business, onEdit }: StepProps & { media: Media; business: string; onEdit: (step: number) => void }) {
   const names = PLATFORMS.filter((item) => hasPlatform(draft, item.id)).map((item) => item.name);
   const who = draft.gender === "all" ? "Everyone" : draft.gender === "women" ? "Women" : "Men";
   const rows: [string, ReactNode, number][] = [
@@ -329,9 +366,13 @@ function CheckStep({ draft, media, business, onEdit }: { draft: AdDraft; media: 
     ["Opens", [draft.goal === "messages" && `WhatsApp ${draft.phone.trim()}`, needsWebsite(draft) && shownWebsite(draft.website)].filter(Boolean).join(", "), 1],
     ["Audience", `${who} aged ${draft.ageFrom} ${draft.ageTo === 65 ? "and over" : `to ${draft.ageTo}`}, in ${draft.everywhere ? "all of Kenya" : draft.counties.join(", ")}`, 2],
     ["Dates", `${formatDate(draft.start)} to ${formatDate(draft.end)}`, 3],
+    ["Times", HOURS.find((item) => item.id === draft.hours)!.name, 3],
   ];
   return (
     <>
+      <Field label="Name of this ad" error={errors.name} help="For finding it in Campaigns and Reports. People who see the ad do not see this.">
+        {(props) => <input {...props} name="name" maxLength={LIMITS.name} value={adName(draft)} onChange={(event) => set({ name: event.target.value })} />}
+      </Field>
       <div className="ad-one"><LivePreview draft={draft} media={media} business={business} /></div>
       <AllPreviews draft={draft} media={media} business={business} />
       <div className="ad-review">

@@ -47,7 +47,9 @@ Two things differ from the guide, version 1.1. Headlines are Medium, not SemiBol
 ## Create an ad
 - One question on each step. The preview beside it changes as people type.
 - Previews are neutral drawings, without platform logos, until each connection is live and we have permission.
-- The total cost is always in view before anyone can go on, split by platform.
+- People type one total. It is shared evenly until they change a platform, and the others always adjust to fit it.
+- Each platform says "Opens soon" until its connection is live. Then that becomes its real state, such as "Connect" or "Connected".
+- When an ad shows is a short choice, never a grid of hours.
 
 ## Charts
 - `billboard.tsx` and `sale-road.tsx` are our own drawings. The billboard works with a pointer, a finger and the arrow keys, and its values are also in a table.

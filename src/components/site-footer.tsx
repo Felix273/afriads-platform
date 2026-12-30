@@ -24,7 +24,7 @@ export function SiteFooter() {
       <div className="w map">
         <div className="sign"><img src="/brand/logo-on-navy.svg" alt="AfriAds" width={360} height={70} /><p>Advertising, made clear.</p></div>
         <nav aria-label="Footer">
-          <div><h3>Product</h3><a href="/#create">Create an ad</a><a href="/#reach">Where ads run</a><a href="/#know">See what worked</a></div>
+          <div><h3>Product</h3><a href="/#create">Create an ad</a><a href="/#reach">Where ads run</a><a href="/#know">See what worked</a><Link href="/pricing">Pricing</Link></div>
           <div><h3>Company</h3><a href="/#for">Who it is for</a><a href="/#promise">Our promises</a><a href={`mailto:${EMAIL}`}>Contact</a></div>
           <div><h3>Account</h3><AccountLink /><LogInLink /><Link href="/forgot-password">Forgot password</Link></div>
         </nav>

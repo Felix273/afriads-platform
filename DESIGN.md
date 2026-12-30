@@ -8,6 +8,12 @@ The website and the app have one job each. **The website** shows people, the pro
 - Platform names are text, never logos, until we have permission.
 - No client logos, numbers or quotes until they are real.
 
+## Pricing
+- Three plans at most, with the full price in shillings. The suggested plan is navy. Never write "most popular" until it is true.
+- Prices are the one kind of figure the website shows, because they are ours. They live in `src/lib/plans.ts`.
+- Ad money and our price are always shown apart. Both use strips of the same value, and lime is only our price.
+- What is still being built says "Soon".
+
 ## From the brand guide
 - Colours. Use the role names in `src/app/globals.css`. About 60% white and Cloud Grey, 25% navy, 10% teal, 5% lime. Flat, no gradients, except the teal glow in the website footer and the shading that keeps text readable on photos. That glow ripples slowly. It is the only thing that keeps moving, the bright part stays below the text, and it stops for people who ask for less motion.
 - Teal with navy text for the main button. Lime once in each view: the cheapest sale.

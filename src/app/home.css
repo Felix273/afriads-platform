@@ -29,6 +29,7 @@
   nav a { color: #fff; font-size: 16px; font-weight: 500; text-decoration: none }
   nav a:hover { text-decoration: underline; text-underline-offset: 6px }
   nav { display: none; gap: 36px }
+  header nav a { white-space: nowrap }
 
   /* The words stand inside the city. Both pictures are the same photo and share --w, --x and --y.
      Points on it are set as parts of its width (--px) and height (--py). */
@@ -185,7 +186,8 @@
   .end h2 { max-width: 6.5em }
    .end .pic { position: absolute; inset: 0 0 0 auto; width: 56vw; height: 100%; max-height: none; clip-path: polygon(425px 0,100% 0,100% 100%,0 100%) }
   }
-  @media(min-width:900px) and (max-width:1199px) { .card { --cw: 224px; padding: 14px 16px }
+  @media(min-width:900px) and (max-width:1199px) { header .w,header nav { gap: 20px }
+  .card { --cw: 224px; padding: 14px 16px }
   .card h2 { font-size: 18px }
   .s1 { --px: .47 } .s2 { --px: .77 } .s3 { --py: .645 }
   .card.s2 { --dx: calc(-36px - var(--cw)) }
